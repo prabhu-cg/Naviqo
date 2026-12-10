@@ -1,4 +1,4 @@
-import { ArrowLeft, Download, PanelLeft, PanelRight, Redo2, Undo2 } from 'lucide-react';
+import { ArrowLeft, Download, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, Redo2, Undo2 } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { downloadProject } from '../persistence/transfer';
 import { useStore, type EditorMode } from '../state/store';
@@ -6,6 +6,7 @@ import { FormEditor } from './FormEditor';
 import { Inspector } from './Inspector';
 import { LayersPanel } from './LayersPanel';
 import { Preview } from './Preview';
+import { ThemeToggle } from './theme';
 import { VisualEditor } from './VisualEditor';
 
 const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n));
@@ -60,6 +61,44 @@ const MODES: { id: EditorMode; label: string }[] = [
   { id: 'preview', label: 'Preview only' },
 ];
 
+const PANELS_KEY = 'naviqo-panels';
+
+function readPanels(): { left: boolean; right: boolean } {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PANELS_KEY) ?? 'null');
+    return { left: saved?.left !== false, right: saved?.right !== false };
+  } catch {
+    return { left: true, right: true };
+  }
+}
+
+const NARROW = '(max-width: 1023px)';
+
+function useNarrow() {
+  const [narrow, setNarrow] = useState(() => window.matchMedia?.(NARROW).matches ?? false);
+  useEffect(() => {
+    const query = window.matchMedia?.(NARROW);
+    if (!query) return;
+    const update = () => setNarrow(query.matches);
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+  return narrow;
+}
+
+type NarrowView = 'layers' | 'canvas' | 'properties';
+
+function Rail({ side, label, onExpand }: { side: 'left' | 'right'; label: string; onExpand(): void }) {
+  const Icon = side === 'left' ? PanelLeftOpen : PanelRightOpen;
+  return (
+    <div className={`rail ${side}`}>
+      <button type="button" className="icon-btn" aria-label={`Expand ${label.toLowerCase()} panel`} title={`${label} ( ${side === 'left' ? '[' : ']'} )`} onClick={onExpand}>
+        <Icon size={18} aria-hidden />
+      </button>
+    </div>
+  );
+}
+
 export function Workspace() {
   const project = useStore((s) => s.project)!;
   const mode = useStore((s) => s.mode);
@@ -68,11 +107,21 @@ export function Workspace() {
   const canRedo = useStore((s) => s.future.length > 0);
   const saveStatus = useStore((s) => s.saveStatus);
   const { close, setMeta, setMode, undo, redo } = useStore.getState();
-  const [left, setLeft] = useState(280);
-  const [right, setRight] = useState(320);
+  const [left, setLeft] = useState(288);
+  const [right, setRight] = useState(328);
   const [editorHeight, setEditorHeight] = useState(() => Math.round(window.innerHeight * 0.4));
-  const [showLeft, setShowLeft] = useState(true);
-  const [showRight, setShowRight] = useState(true);
+  const [panels, setPanels] = useState(readPanels);
+  const [full, setFull] = useState(false);
+  const [view, setView] = useState<NarrowView>('canvas');
+  const narrow = useNarrow();
+  const toggle = (side: 'left' | 'right') => setPanels((p) => ({ ...p, [side]: !p[side] }));
+  useEffect(() => {
+    try {
+      localStorage.setItem(PANELS_KEY, JSON.stringify(panels));
+    } catch {
+      /* panel layout is a convenience; ignore blocked storage */
+    }
+  }, [panels]);
   const editorRef = useRef<HTMLDivElement>(null);
   const scroll = useRef<Partial<Record<EditorMode, number>>>({});
 
@@ -88,19 +137,29 @@ export function Workspace() {
 
   useEffect(() => {
     function onKey(event: globalThis.KeyboardEvent) {
-      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'z') return;
       const target = event.target as HTMLElement;
-      if (target.matches('input, textarea, select')) return;
-      event.preventDefault();
-      if (event.shiftKey) redo();
-      else undo();
+      if (target.matches?.('input, textarea, select') || target.closest?.('.modal, .drawer')) return;
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'z') {
+        event.preventDefault();
+        if (event.shiftKey) redo();
+        else undo();
+        return;
+      }
+      if (event.metaKey || event.ctrlKey || event.altKey || event.defaultPrevented) return;
+      if (event.key === '[') toggle('left');
+      else if (event.key === ']') toggle('right');
+      else if (event.key.toLowerCase() === 'f') setFull((value) => !value);
+      else if (event.key === 'Escape') setFull(false);
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [undo, redo]);
 
+  const showSide = (side: 'left' | 'right') => (narrow ? view === (side === 'left' ? 'layers' : 'properties') : !full && panels[side]);
+  const showCentre = !narrow || view === 'canvas';
+
   return (
-    <div className="workspace">
+    <div className={`workspace ${narrow ? 'is-narrow' : ''}`}>
       <header className="topbar">
         <div className="row">
           <button type="button" className="btn ghost" onClick={close}><ArrowLeft size={16} aria-hidden /> Projects</button>
@@ -118,37 +177,63 @@ export function Workspace() {
           ))}
         </div>
         <div className="row">
-          <button type="button" className="icon-btn" aria-label="Undo" disabled={!canUndo} onClick={undo}><Undo2 size={18} aria-hidden /></button>
-          <button type="button" className="icon-btn" aria-label="Redo" disabled={!canRedo} onClick={redo}><Redo2 size={18} aria-hidden /></button>
-          <button type="button" className="icon-btn" aria-label="Toggle layers panel" aria-pressed={showLeft} onClick={() => setShowLeft(!showLeft)}><PanelLeft size={18} aria-hidden /></button>
-          <button type="button" className="icon-btn" aria-label="Toggle properties panel" aria-pressed={showRight} onClick={() => setShowRight(!showRight)}><PanelRight size={18} aria-hidden /></button>
-          <button type="button" className="btn" onClick={() => downloadProject(project)}><Download size={16} aria-hidden /> Export JSON</button>
+          <button type="button" className="icon-btn" aria-label="Undo" title="Undo" disabled={!canUndo} onClick={undo}><Undo2 size={18} aria-hidden /></button>
+          <button type="button" className="icon-btn" aria-label="Redo" title="Redo" disabled={!canRedo} onClick={redo}><Redo2 size={18} aria-hidden /></button>
+          <ThemeToggle />
+          <button type="button" className="btn export" aria-label="Export JSON" title="Export JSON" onClick={() => downloadProject(project)}>
+            <Download size={16} aria-hidden /> <span className="export-label">Export JSON</span>
+          </button>
         </div>
       </header>
+      {narrow && (
+        <div className="view-switch">
+          <div className="segmented" role="group" aria-label="Visible panel">
+            {(['layers', 'canvas', 'properties'] as const).map((v) => (
+              <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>{v[0].toUpperCase() + v.slice(1)}</button>
+            ))}
+          </div>
+        </div>
+      )}
       <div className="panels">
-        {showLeft && (
+        {showSide('left') ? (
           <>
-            <section className="side" style={{ width: left }} aria-label="Navigation layers"><LayersPanel /></section>
-            <Resizer label="Resize layers panel" axis="x" value={left} min={220} max={460} onChange={setLeft} />
+            <section className="side left" style={{ width: left }} aria-label="Navigation layers">
+              {!narrow && (
+                <button type="button" className="icon-btn collapse" aria-label="Collapse layers panel" title="Collapse ( [ )" onClick={() => toggle('left')}>
+                  <PanelLeftClose size={18} aria-hidden />
+                </button>
+              )}
+              <LayersPanel />
+            </section>
+            <Resizer label="Resize layers panel" axis="x" value={left} min={240} max={460} onChange={setLeft} />
           </>
+        ) : !narrow && !full && <Rail side="left" label="Layers" onExpand={() => toggle('left')} />}
+        {showCentre && (
+          <main className="centre">
+            {mode !== 'preview' && !full && (
+              <>
+                <div ref={editorRef} className="editor" style={{ height: editorHeight }}>
+                  {mode === 'form' ? <FormEditor /> : <VisualEditor />}
+                </div>
+                <Resizer label="Resize editor" axis="y" value={editorHeight} min={140} max={900} onChange={setEditorHeight} />
+              </>
+            )}
+            <Preview full={full} onToggleFull={narrow ? undefined : () => setFull(!full)} />
+          </main>
         )}
-        <main className="centre">
-          {mode !== 'preview' && (
-            <>
-              <div ref={editorRef} className="editor" style={{ height: editorHeight }}>
-                {mode === 'form' ? <FormEditor /> : <VisualEditor />}
-              </div>
-              <Resizer label="Resize editor" axis="y" value={editorHeight} min={140} max={900} onChange={setEditorHeight} />
-            </>
-          )}
-          <Preview />
-        </main>
-        {showRight && (
+        {showSide('right') ? (
           <>
-            <Resizer label="Resize properties panel" axis="x" value={right} min={260} max={520} invert onChange={setRight} />
-            <section className="side" style={{ width: right }} aria-label="Properties"><Inspector /></section>
+            <Resizer label="Resize properties panel" axis="x" value={right} min={280} max={520} invert onChange={setRight} />
+            <section className="side right" style={{ width: right }} aria-label="Properties">
+              {!narrow && (
+                <button type="button" className="icon-btn collapse" aria-label="Collapse properties panel" title="Collapse ( ] )" onClick={() => toggle('right')}>
+                  <PanelRightClose size={18} aria-hidden />
+                </button>
+              )}
+              <Inspector />
+            </section>
           </>
-        )}
+        ) : !narrow && !full && <Rail side="right" label="Properties" onExpand={() => toggle('right')} />}
       </div>
     </div>
   );

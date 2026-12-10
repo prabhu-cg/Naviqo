@@ -14,6 +14,7 @@ V1.0 is preview-only: it does not export HTML, CSS or React code.
 - **Six themes** with colour, type, spacing, radius, border and shadow controls.
 - **Navigation Intelligence:** rule-based pattern suggestions, side-by-side comparison, three saved variations per project.
 - **Basic accessibility checks**, JSON import/export, autosave, undo/redo.
+- **Light and dark app themes**, collapsible panels and shortcuts: `[` and `]` toggle the side panels, `F` full-screen canvas, `Esc` to leave. See [DESIGN.md](DESIGN.md).
 
 ## Install and run
 
@@ -116,7 +117,7 @@ To change the schema: bump `SCHEMA_VERSION` and add a step to `MIGRATIONS` in `s
 - Undo history is not kept after a reload.
 - Dropdowns open on click or keyboard, not on hover.
 - Desktop and tablet previews are scaled down to fit the panel, so text looks smaller than actual size.
-- The editor is designed for desktop screens; below 900px the panels stack and are cramped.
+- The editor is designed for desktop screens. Below 1024px it shows one panel at a time, which is usable but tight on phones.
 - Accessibility checks cover theme contrast, labels, links and structure only. No screen-reader testing or WCAG audit has been done.
 - Browser tests run in Chromium only. Safari and Firefox are untested.
 - A broken saved project is kept in storage and reported, but there is no in-app repair.

@@ -1,0 +1,81 @@
+/*
+ * "Butter" design tokens, from Vizora's DESIGN.md. The only place literal colours
+ * live: everything else uses these roles.
+ */
+:root {
+  color-scheme: light;
+
+  --primary: #e8b923; /* amber: a fill, never small text */
+  --primary-hover: #d4a615;
+  --primary-foreground: #353335;
+  --primary-text: #826400; /* ochre: accent text, links, focus ring */
+  --primary-soft: #faf4df;
+
+  --background: #ffffff; /* paper */
+  --surface: #fcfaf3; /* desk */
+  --muted: #f8f4e4; /* sand: hover */
+  --accent: #faf4df; /* butter: selected */
+
+  --foreground: #353335;
+  --body: #4d4a4d;
+  --muted-foreground: #6b6b6b;
+
+  --border: #ece5cc;
+  --border-strong: #dccfa6;
+  --input: #8a7f6e;
+  --ring: #826400;
+
+  --success: #146c43;
+  --warning: #8a5a00;
+  --warning-soft: #fbf0dc;
+  --destructive: #b3261e;
+  --destructive-soft: #fbeae8;
+  --scrim: rgb(53 51 53 / 0.4);
+
+  --font-display: 'Newsreader', Georgia, serif;
+  --font-sans: 'DM Sans Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --radius-input: 8px;
+  --radius-menu: 11px;
+  --radius-card: 20px;
+  --radius-pill: 999px;
+
+  --shadow-overlay: 0 12px 32px -8px rgb(53 51 53 / 0.22), 0 2px 8px rgb(53 51 53 / 0.08);
+  --shadow-drawer: -12px 0 40px -12px rgb(53 51 53 / 0.25);
+
+  --sidebar-width: 18rem;
+  --duration-in: 220ms;
+  --duration-out: 180ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --primary-hover: #f0c94a;
+  --primary-text: #f0c94a;
+  --primary-soft: #2a2410;
+
+  --background: #141312;
+  --surface: #181716;
+  --muted: #262420;
+  --accent: #2a2410;
+
+  --foreground: #faf8f2;
+  --body: #e6e2da;
+  --muted-foreground: #a8a399;
+
+  --border: #2e2b26;
+  --border-strong: #433f36;
+  --ring: #f0c94a;
+
+  --success: #5cc48b;
+  --warning: #e0a84a;
+  --warning-soft: #2a2010;
+  --destructive: #f2827a;
+  --destructive-soft: #2e1816;
+  --scrim: rgb(0 0 0 / 0.55);
+
+  --shadow-overlay: 0 12px 32px -8px rgb(0 0 0 / 0.6), 0 2px 8px rgb(0 0 0 / 0.4);
+  --shadow-drawer: -12px 0 40px -12px rgb(0 0 0 / 0.6);
+}

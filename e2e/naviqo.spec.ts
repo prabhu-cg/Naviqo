@@ -12,6 +12,7 @@ test.beforeEach(async ({ page }) => {
 test.afterEach(() => expect(errors).toEqual([]));
 
 async function create(page: Page, template: string) {
+  await page.getByRole('button', { name: 'New project' }).click();
   await page.getByRole('radio', { name: new RegExp(template) }).check();
   await page.getByRole('button', { name: 'Create project' }).click();
 }
@@ -48,13 +49,16 @@ test('build, persist, export and re-import a project', async ({ page }) => {
   expect(JSON.parse(readFileSync(file, 'utf8')).schemaVersion).toBe(1);
 
   await page.getByRole('button', { name: 'Projects' }).click();
+  await page.getByRole('button', { name: 'Import JSON' }).click();
   await page.getByTestId('import-input').setInputFiles(file);
+  await page.getByRole('button', { name: 'Add project' }).click();
   await expect(preview(page).getByRole('link', { name: /Pricing/ })).toBeVisible();
   await page.getByRole('button', { name: 'Projects' }).click();
-  await expect(page.getByRole('button', { name: /^Delete / })).toHaveCount(2);
+  await expect(page.getByRole('button', { name: /^Actions for / })).toHaveCount(2);
 });
 
 test('rejects an invalid import', async ({ page }) => {
+  await page.getByRole('button', { name: 'Import JSON' }).click();
   await page.getByTestId('import-input').setInputFiles({ name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('{"schemaVersion":1}') });
   await expect(page.getByRole('alert')).toContainText('Import failed');
 });
@@ -142,4 +146,52 @@ test('generate, save and compare variations', async ({ page }) => {
   await expect(dialog.getByRole('button', { name: 'Use this one' })).toHaveCount(3);
   await dialog.getByRole('button', { name: 'Use this one' }).nth(1).click();
   await expect(dialog).toHaveCount(0);
+});
+
+test('dashboard menu deletes only after confirmation', async ({ page }) => {
+  await create(page, 'Blank canvas');
+  await page.getByRole('button', { name: 'Projects' }).click();
+  await page.getByRole('button', { name: /^Actions for / }).click();
+  await page.getByRole('menuitem', { name: 'Delete project' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Delete project' }).click();
+  await expect(page.getByText('No projects yet.')).toBeVisible();
+});
+
+test('panels collapse to rails, persist, and the canvas goes full screen', async ({ page }) => {
+  await create(page, 'Small business');
+  await page.keyboard.press('[');
+  await expect(page.getByRole('button', { name: 'Expand layers panel' })).toBeVisible();
+  await page.reload();
+  await page.getByRole('button', { name: 'Expand layers panel' }).click();
+  await expect(layers(page)).toBeVisible();
+  await page.keyboard.press('f');
+  await expect(layers(page)).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(layers(page)).toBeVisible();
+});
+
+test('dark theme applies and survives a reload', async ({ page }) => {
+  await page.getByRole('button', { name: 'Switch to dark theme' }).click();
+  await page.reload();
+  await expect(page.locator('html')).toHaveClass(/dark/);
+});
+
+test('narrow screens show one panel at a time', async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 900 });
+  await create(page, 'Small business');
+  await expect(preview(page)).toBeVisible();
+  await expect(layers(page)).toHaveCount(0);
+  await page.getByRole('button', { name: 'Layers', exact: true }).click();
+  await expect(layers(page)).toBeVisible();
+  await expect(preview(page)).toHaveCount(0);
+});
+
+test('app theme never recolours the previewed navigation', async ({ page }) => {
+  await create(page, 'SaaS product');
+  await preview(page).getByRole('button', { name: 'Product' }).click();
+  const heading = preview(page).getByText('See it in action');
+  const light = await heading.evaluate((el) => getComputedStyle(el).color);
+  await page.getByRole('button', { name: 'Switch to dark theme' }).click();
+  await preview(page).getByRole('button', { name: 'Product' }).click();
+  await expect(heading).toHaveCSS('color', light);
 });

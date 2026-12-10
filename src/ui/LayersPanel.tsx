@@ -91,8 +91,8 @@ export function LayersPanel() {
       <div className="panel-head">
         <h2>Layers</h2>
         <div className="row">
-          <button type="button" className="btn ghost small" onClick={() => setAllCollapsed(false)}>Expand all</button>
-          <button type="button" className="btn ghost small" onClick={() => setAllCollapsed(true)}>Collapse all</button>
+          <button type="button" className="btn ghost small xs" onClick={() => setAllCollapsed(false)}>Expand all</button>
+          <button type="button" className="btn ghost small xs" onClick={() => setAllCollapsed(true)}>Collapse all</button>
         </div>
       </div>
       <div className="layer-actions" role="toolbar" aria-label="Selected item actions">

@@ -64,8 +64,8 @@ export function UrlInput({
   );
 }
 
-export function Modal({ label, role = 'dialog', onClose, children, wide }: {
-  label: string; role?: 'dialog' | 'alertdialog'; onClose(): void; children: ReactNode; wide?: boolean;
+export function Modal({ label, role = 'dialog', onClose, children, wide, drawer }: {
+  label: string; role?: 'dialog' | 'alertdialog'; onClose(): void; children: ReactNode; wide?: boolean; drawer?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -74,10 +74,10 @@ export function Modal({ label, role = 'dialog', onClose, children, wide }: {
     return () => opener?.focus?.();
   }, []);
   return (
-    <div className="modal-backdrop" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className={`modal-backdrop ${drawer ? 'for-drawer' : ''}`} onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
       <div
         ref={ref}
-        className={`modal ${wide ? 'wide' : ''}`}
+        className={drawer ? 'drawer' : `modal ${wide ? 'wide' : ''}`}
         role={role}
         aria-modal="true"
         aria-label={label}
@@ -86,7 +86,7 @@ export function Modal({ label, role = 'dialog', onClose, children, wide }: {
             e.stopPropagation();
             onClose();
           } else if (e.key === 'Tab') {
-            const nodes = Array.from(ref.current!.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], input, select'));
+            const nodes = Array.from(ref.current!.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], input:not([hidden]), select, textarea'));
             const edge = e.shiftKey ? nodes[0] : nodes[nodes.length - 1];
             if (document.activeElement === edge) {
               e.preventDefault();
