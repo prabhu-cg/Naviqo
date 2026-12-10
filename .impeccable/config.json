@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-12-10T20:05:36.086Z",
+        "reason": "user's brief: 'Use Manrope or Inter'"
+      }
+    ]
+  }
+}
