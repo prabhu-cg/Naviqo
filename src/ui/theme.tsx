@@ -1,11 +1,13 @@
 import { Moon, Sun } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const KEY = 'naviqo-theme';
 
 /** Exactly two app themes, light or dark. Navigation previews keep their own tokens. */
 export function ThemeToggle() {
-  const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'));
+  // Starts false so pre-rendered pages hydrate cleanly, then follows the document.
+  const [dark, setDark] = useState(false);
+  useEffect(() => setDark(document.documentElement.classList.contains('dark')), []);
   const next = dark ? 'light' : 'dark';
   return (
     <button

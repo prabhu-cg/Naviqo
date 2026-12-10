@@ -1,0 +1,30 @@
+{
+  "workspace": {
+    "width": 1440,
+    "height": 900
+  },
+  "workspace-dark": {
+    "width": 1440,
+    "height": 900
+  },
+  "workspace-phone": {
+    "width": 390,
+    "height": 700
+  },
+  "form-editor": {
+    "width": 760,
+    "height": 560
+  },
+  "visual-editor": {
+    "width": 760,
+    "height": 560
+  },
+  "compare": {
+    "width": 1300,
+    "height": 440
+  },
+  "checks": {
+    "width": 520,
+    "height": 640
+  }
+}

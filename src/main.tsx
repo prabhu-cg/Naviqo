@@ -7,9 +7,12 @@ import { createRoot } from 'react-dom/client';
 import { App } from './ui/App';
 import { useStore } from './state/store';
 import './ui/tokens.css';
+import './ui/shared.css';
 import './ui/app.css';
 
 useStore.getState().init();
+// A template link should show the dashboard, even if a project was open last time.
+if (new URLSearchParams(window.location.search).has('template')) useStore.getState().close();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

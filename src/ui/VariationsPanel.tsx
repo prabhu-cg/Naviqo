@@ -5,7 +5,7 @@ import { PATTERN_LABELS, VIEWPORTS, type Project, type Viewport } from '../model
 import { DEFAULT_PREFERENCES, recommend, type Preferences, type Recommendation } from '../recommend/engine';
 import { useStore } from '../state/store';
 import { ConfirmDialog, Field, Modal } from './common';
-import { Stage } from './Preview';
+import { Stage } from './Stage';
 
 const PRO_LABELS: Partial<Record<Feature, string>> = {
   unlimitedVariations: 'More saved variations',

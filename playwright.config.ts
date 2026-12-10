@@ -8,6 +8,7 @@ export default defineConfig({
   webServer: {
     command: 'npm run build && npm run preview -- --port 4173 --strictPort',
     url: 'http://localhost:4173',
+    env: { SITE_URL: 'https://naviqo.test', VITE_CONTACT_ENDPOINT: '' },
     reuseExistingServer: false,
     timeout: 120_000,
   },

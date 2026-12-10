@@ -32,7 +32,7 @@ export function defaultLayout(): LayoutSettings {
     brand: 'Your brand',
     alignment: 'start',
     megaColumns: 3,
-    megaWidth: 'wide',
+    megaWidth: 'full',
     showIcons: true,
     showDescriptions: true,
     sidebarCollapsed: false,

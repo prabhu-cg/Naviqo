@@ -59,8 +59,8 @@ export function DesignPanel() {
           </Field>
           <Field label="Panel width">
             {(f) => (
-              <select id={f} value={layout.megaWidth} onChange={(e) => setLayout({ megaWidth: e.target.value as LayoutSettings['megaWidth'] })}>
-                <option value="content">Compact</option><option value="wide">Wide</option><option value="full">Full width</option>
+              <select id={f} value={layout.megaWidth === 'content' ? 'content' : 'full'} onChange={(e) => setLayout({ megaWidth: e.target.value as LayoutSettings['megaWidth'] })}>
+                <option value="full">Full width</option><option value="content">Compact</option>
               </select>
             )}
           </Field>

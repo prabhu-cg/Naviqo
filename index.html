@@ -3,15 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Naviqo — Structure. Design. Navigate. A browser-based visual navigation design tool." />
-    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#fcfaf3" />
-    <!-- Apply the saved theme before first paint. Light unless the person chose dark. -->
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script>try { if (localStorage.getItem('naviqo-theme') === 'dark') document.documentElement.classList.add('dark'); } catch (e) {}</script>
+    <!--head-->
     <title>Naviqo — Structure. Design. Navigate.</title>
+    <meta name="description" content="Visual website navigation design: organise, explore and preview menus in your browser." />
+    <!--/head-->
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <script type="module" src="/src/site/entry-client.tsx"></script>
   </body>
 </html>

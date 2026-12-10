@@ -1,0 +1,16 @@
+export const FAQ: { q: string; a: string }[] = [
+  { q: 'What is Naviqo?', a: 'A visual workspace for planning website navigation. You organise your menu items into a hierarchy, try them in different patterns, and preview how each behaves on desktop, tablet and mobile.' },
+  { q: 'Who is Naviqo designed for?', a: 'Designers and developers who want to explore and compare navigation approaches, and business owners and teams who want a clear menu without writing code. Both use the same application.' },
+  { q: 'Do I need coding knowledge?', a: 'No. You can build and preview navigation with forms or by dragging items around.' },
+  { q: 'Can I create mega menus?', a: 'Yes. Mega menus support two to four columns, group headings, descriptions, icons, featured links and a call-to-action block.' },
+  { q: 'Can I create mobile navigation?', a: 'Yes. There are drawer, full-screen and accordion styles, with nested items.' },
+  { q: 'Can I use the same navigation structure for different patterns?', a: 'Yes. Your items are stored once. Switching pattern changes how they are presented, not what they contain. Not every pattern suits every structure equally.' },
+  { q: 'Does Naviqo use AI?', a: 'No. Version 1.0 uses no AI. Its recommendations come from documented rules about your structure and the preferences you choose. Optional AI assistance is planned as a separate usage-based add-on.' },
+  { q: 'Can I use Naviqo for free?', a: 'Yes. All four patterns, both editors, the live preview and JSON import and export are free, with no account.' },
+  { q: 'What is included in Pro?', a: 'Pro is not available yet. It is planned to add more saved variations, advanced styling, detailed health reports and, later, code export and shareable previews. Its price has not been set.' },
+  { q: 'Can I export my navigation?', a: 'You can export a project as a JSON file. Version 1.0 is preview-only and does not produce HTML or React code. Code export is planned for version 2 as a Pro feature.' },
+  { q: 'Can I import an existing navigation structure?', a: 'You can import a Naviqo JSON file. Reading a structure from a live website or sitemap is not available; website URL analysis is planned for version 2.' },
+  { q: 'Is my project data stored locally?', a: 'Yes. Projects are saved in your browser’s local storage and are not uploaded. Clearing site data deletes them, so export a JSON copy of anything you want to keep.' },
+  { q: 'Can I share a navigation preview?', a: 'Not by link yet. Shareable previews are planned for version 2 as a Pro feature. Today you can send someone the exported JSON file to import.' },
+  { q: 'Does Naviqo work with React or other frameworks?', a: 'You can plan and preview navigation for a site built with anything, because the preview runs in Naviqo. It does not yet generate code for React or any other framework.' },
+];

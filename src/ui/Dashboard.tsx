@@ -1,5 +1,5 @@
-import { Download, FileUp, FolderOpen, LayoutTemplate, Plus, Trash2 } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { Download, FileUp, FolderOpen, Globe, LayoutTemplate, Plus, Trash2 } from 'lucide-react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { projectFromTemplate, TEMPLATES } from '../model/templates';
 import { countDescendants } from '../model/tree';
 import { PATTERN_LABELS, PATTERNS, type NavItem, type Pattern, type Project } from '../model/types';
@@ -13,7 +13,7 @@ import { ThemeToggle } from './theme';
 export function Brand() {
   return (
     <div className="brand">
-      <img src="./favicon.svg" alt="" width={32} height={32} />
+      <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width={32} height={32} />
       <div>
         <strong>Naviqo</strong>
         <span>Structure. Design. Navigate.</span>
@@ -127,7 +127,14 @@ function ImportDrawer({ onClose }: { onClose(): void }) {
 export function Dashboard() {
   const projects = useStore((s) => s.projects);
   const { open, removeProject } = useStore.getState();
-  const [creating, setCreating] = useState<string | null>(null);
+  // The website links here as /app/?template=<id> to start from a particular example.
+  const [creating, setCreating] = useState<string | null>(() => {
+    const id = new URLSearchParams(window.location.search).get('template');
+    return TEMPLATES.some((t) => t.id === id) ? id : null;
+  });
+  useEffect(() => {
+    if (window.location.search) window.history.replaceState(null, '', window.location.pathname);
+  }, []);
   const [importing, setImporting] = useState(false);
   const [doomed, setDoomed] = useState<Project | null>(null);
   const recent = [...projects].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
@@ -139,6 +146,7 @@ export function Dashboard() {
         <nav aria-label="Dashboard">
           <a href="#projects"><FolderOpen size={18} aria-hidden /> Projects</a>
           <a href="#examples"><LayoutTemplate size={18} aria-hidden /> Examples</a>
+          <a href={import.meta.env.BASE_URL}><Globe size={18} aria-hidden /> Website</a>
         </nav>
         <div className="app-side-foot">
           <p>Free plan. Projects are saved in this browser only; export JSON to back them up.</p>

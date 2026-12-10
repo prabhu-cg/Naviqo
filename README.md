@@ -4,6 +4,13 @@
 
 A browser-based tool for creating, organising, evaluating and previewing website navigation. No account, backend, AI or paid API. Projects are stored in your browser.
 
+This repository holds two things that share design tokens, renderers and the rule engine:
+
+| What | Address | Source |
+|---|---|---|
+| Marketing website | `/` | `src/site/` |
+| Application | `/app/` | `src/` (entry `app/index.html`) |
+
 V1.0 is preview-only: it does not export HTML, CSS or React code.
 
 ## Features
@@ -22,8 +29,8 @@ Requires Node.js 22 or later.
 
 ```bash
 npm install
-npm run dev        # development server, http://localhost:5173
-npm run build      # type-check and production build into dist/
+npm run dev        # http://localhost:5173 (website) and /app/ (application)
+npm run build      # type-check, build, then pre-render the website into dist/
 npm run preview    # serve the production build
 ```
 
@@ -36,13 +43,37 @@ npx playwright install chromium   # once
 npm run test:e2e                  # builds, then runs Playwright
 ```
 
+## Configuration
+
+Copy `.env.example` to `.env.local`, or set these in your host's build settings.
+
+| Variable | Purpose |
+|---|---|
+| `SITE_URL` | Public address of the site root, including any sub-path. Needed for canonical URLs, `og:image` and `sitemap.xml`. Read from the shell environment (on Vercel the production domain is used if unset). |
+| `BASE_PATH` | Sub-path the site is served from, for example `/Naviqo/`. Default `/`. |
+| `VITE_CONTACT_ENDPOINT` | Where the contact form posts JSON. Empty means the form is shown as not active. |
+
+`SITE_URL` and `BASE_PATH` are read by Node, so `.env.local` does not apply to them: export them or set them in the host.
+
+### Contact form
+
+Use a form service that accepts a JSON `POST` (for example Formspree) or your own endpoint, and set `VITE_CONTACT_ENDPOINT` to it. The address is visible in the built files, so it must not contain a secret. The form validates input and has a honeypot field, but the service must also validate, rate-limit and filter spam, because browser checks can be bypassed. Send one test message after deploying.
+
+## Editing website content
+
+Copy and availability live in `src/site/content/`: `features.ts` (plan, status and release of every feature), `pricing.ts`, `patterns.ts`, `faq.ts`, `articles.ts` and `site.ts` (add social links only for real profiles). Page titles and descriptions are in `src/site/meta.ts`; a new route needs an entry there and in `src/site/App.tsx`.
+
+Motion lives in `src/site/components/motion.ts` (add `data-reveal` to animate an element in), `Organiser.tsx` and the end of `site.css`.
+
+Product images are screenshots of the real app. After a UI change, run `npm run dev` and then `npm run capture`. The logo is `public/favicon.svg` plus the word “Naviqo”.
+
 ## Deploy (free hosting)
 
 The build is static files in `dist/`.
 
-**Vercel:** push to a Git repository and import it at vercel.com (the Vite preset is detected), or run `npx vercel` in this folder. Check that the plan's terms fit your use; the free Hobby plan is for non-commercial projects.
+**Vercel:** import the repository (the Vite preset works) and set `SITE_URL`, and `VITE_CONTACT_ENDPOINT` if you have one. `vercel.json` keeps trailing slashes. Check that the plan's terms fit your use; the free Hobby plan is for non-commercial projects.
 
-**GitHub Pages:** asset paths are relative, so a project sub-path works. In the repository, set Settings → Pages → Source to "GitHub Actions" and add `.github/workflows/pages.yml`:
+**GitHub Pages:** set Settings → Pages → Source to "GitHub Actions" and add `.github/workflows/pages.yml`:
 
 ```yaml
 name: Pages
@@ -64,11 +95,39 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
       - run: npm ci && npm test && npm run build
+        env:
+          BASE_PATH: /Naviqo/
+          SITE_URL: https://prabhu-cg.github.io/Naviqo
+          VITE_CONTACT_ENDPOINT: ${{ vars.VITE_CONTACT_ENDPOINT }}
       - uses: actions/upload-pages-artifact@v3
         with: { path: dist }
       - id: deploy
         uses: actions/deploy-pages@v4
 ```
+
+On a project sub-path, `robots.txt` is not at the domain root, so crawlers will not read it. Submit the sitemap in your search console, or use a custom domain.
+
+## Testing checklist
+
+Automated (`npm test`, `npm run test:e2e`): app behaviour; every website page pre-rendered with unique metadata and no console errors; internal links and anchors; axe scan with no serious violations in light and dark; no sideways scroll at 360px and 768px; mobile menu by keyboard; app links and templates; inactive contact form; feature availability matching the app.
+
+By hand, before launch:
+
+- [ ] Read every page on a real phone.
+- [ ] Use the site and app with VoiceOver or NVDA.
+- [ ] Check Safari and Firefox.
+- [ ] Send a real contact form message.
+- [ ] Check a shared link shows the title and image.
+
+## Deployment checklist
+
+- [ ] `SITE_URL` (and `BASE_PATH` on a sub-path) set for the build
+- [ ] `VITE_CONTACT_ENDPOINT` set, or the "not active" notice is acceptable
+- [ ] Legal pages completed (operator name, address, governing law) and reviewed, then the draft notice removed from `src/site/pages/legal.tsx`
+- [ ] Privacy Policy names the form provider and host
+- [ ] Pricing and feature statuses still true
+- [ ] `npm run capture` run since the last UI change
+- [ ] HTTPS enabled; `/sitemap.xml` and a missing page (404) checked
 
 ## Architecture
 
@@ -83,6 +142,7 @@ src/
   state/        the single Zustand store (history, autosave)
   renderers/    the four navigation patterns (no knowledge of the editor)
   ui/           dashboard, workspace, editors, preview, inspector
+  site/         marketing website: content, components, pages, pre-render entry
 e2e/            Playwright tests
 ```
 

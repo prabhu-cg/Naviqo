@@ -88,6 +88,7 @@ export interface LayoutSettings {
   brand: string;
   alignment: 'start' | 'center' | 'end';
   megaColumns: 2 | 3 | 4;
+  /** `wide` is a retired value from earlier saves; it renders the same as `full`. */
   megaWidth: 'content' | 'wide' | 'full';
   showIcons: boolean;
   showDescriptions: boolean;

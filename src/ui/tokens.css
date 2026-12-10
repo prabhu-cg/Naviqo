@@ -32,6 +32,18 @@
   --destructive-soft: #fbeae8;
   --scrim: rgb(53 51 53 / 0.4);
 
+  /* The website's closing band stays dark in both themes. */
+  --inverse: #353335;
+  --inverse-foreground: #ffffff;
+  --inverse-body: #e6e2da;
+  --inverse-hover: rgb(255 255 255 / 0.1);
+
+  /* The laptop drawn around the app on the website. */
+  --device: #353335;
+  --deck-from: #d7d4cd;
+  --deck-to: #b9b5ac;
+  --device-shadow: 0 40px 80px -32px rgb(53 51 53 / 0.45);
+
   --font-display: 'Newsreader', Georgia, serif;
   --font-sans: 'DM Sans Variable', ui-sans-serif, system-ui, sans-serif;
 
@@ -75,6 +87,11 @@
   --destructive: #f2827a;
   --destructive-soft: #2e1816;
   --scrim: rgb(0 0 0 / 0.55);
+  --inverse: #262420;
+  --device: #262420;
+  --deck-from: #4a4742;
+  --deck-to: #35322e;
+  --device-shadow: 0 40px 80px -32px rgb(0 0 0 / 0.8);
 
   --shadow-overlay: 0 12px 32px -8px rgb(0 0 0 / 0.6), 0 2px 8px rgb(0 0 0 / 0.4);
   --shadow-drawer: -12px 0 40px -12px rgb(0 0 0 / 0.6);

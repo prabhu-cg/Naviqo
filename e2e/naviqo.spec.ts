@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => {
   errors.length = 0;
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-  await page.goto('/');
+  await page.goto('/app/');
 });
 test.afterEach(() => expect(errors).toEqual([]));
 
@@ -80,7 +80,7 @@ test('mega menu shows groups and a call to action', async ({ page }) => {
   await expect(preview(page).getByText('Watch the demo')).toBeVisible();
   await preview(page).getByRole('link', { name: /Analytics/ }).click();
   await expect(page.getByText(/would open \/analytics/)).toBeVisible();
-  await expect(page).toHaveURL(/localhost:4173\/$/);
+  await expect(page).toHaveURL(/localhost:4173\/app\/$/);
 });
 
 test('sidebar expands and collapses', async ({ page }) => {

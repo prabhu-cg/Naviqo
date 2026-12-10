@@ -24,6 +24,8 @@ describe('design tokens', () => {
   });
 
   it('keeps literal colours out of the app stylesheet', () => {
-    expect(read('app.css').match(/#[0-9a-f]{3,8}\b/gi)).toBeNull();
+    for (const file of ['app.css', 'shared.css', '../site/site.css']) {
+      expect(read(file).match(/#[0-9a-f]{3,8}\b/gi), file).toBeNull();
+    }
   });
 });

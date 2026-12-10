@@ -137,7 +137,7 @@ export function recommend(project: Pick<Project, 'tree'>, preferences: Preferenc
   const megaColumns = Math.max(2, Math.min(4, metrics.maxChildren)) as 2 | 3 | 4;
   const layouts: Record<Pattern, Partial<LayoutSettings>> = {
     horizontal: { alignment: metrics.primaryCount <= 4 ? 'end' : 'start' },
-    mega: { megaColumns, megaWidth: megaColumns >= 4 ? 'full' : 'wide', showDescriptions: metrics.describedShare > 0 },
+    mega: { megaColumns, megaWidth: 'full', showDescriptions: metrics.describedShare > 0 },
     sidebar: { sidebarCollapsed: false },
     mobile: { mobileVariant: metrics.depth >= 3 ? 'drawer' : metrics.totalItems <= 8 ? 'fullscreen' : 'accordion' },
   };

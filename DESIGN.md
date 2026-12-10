@@ -28,6 +28,13 @@ Pill buttons (40 default, 36 dense, 48 large, 28 extra small). Inputs 8px, menus
 - Side panels collapse to a rail (remembered). `[` and `]` toggle them, `F` makes the canvas full screen, `Esc` leaves it.
 - Below 1024px, one panel at a time, with an amber rule on top.
 
+## Website
+The marketing site (`src/site/`) uses the same tokens at a 16px body, 1152px wide, with alternating desk and paper bands, one dark closing band (`--inverse`) and large Newsreader headlines. Its one motif is the mark's amber route joining round nodes. Imagery is real screenshots and the app's own renderers running live, never mock dashboards or stock. Sections are open layouts and ruled columns; boxes are reserved for plans and diagrams.
+
+Layout follows the sibling product Ordo: centred two-tone hero, laptop (handset on phones) across the desk and paper grounds, ruled rows, zigzag rows, columns under heavy rules, a title-left split for questions and a centred close.
+
+Motion is about organisation. The signature is the organiser: scrolling the four steps sorts the same pages from a pile into a hierarchy, a mega menu and a phone menu. Around it, content rises as it arrives, menus open in the pattern diagrams and the routes draw themselves. Content is visible by default and all of it is off under reduced motion.
+
 ## Rules
 Tokens only in app components. No side-stripe borders, gradient text or decorative glass.
 

@@ -39,13 +39,12 @@
 .nv-panel .nv-list .nv-list { margin-left: var(--nv-space); border-left: 1px solid var(--nv-border); padding-left: 4px; }
 
 .nv-megabar { position: relative; }
-.nv-megabar .nv-panel { top: 100%; padding: calc(var(--nv-space) * 1.5); }
-.nv-megabar.width-full .nv-panel { left: 0; right: 0; border-radius: 0; }
-.nv-megabar.width-wide .nv-panel { width: min(920px, calc(100% - 32px)); }
-.nv-megabar.width-content .nv-panel { width: min(640px, calc(100% - 32px)); }
-.nv-megabar:not(.width-full).panel-start .nv-panel { left: 16px; }
-.nv-megabar:not(.width-full).panel-center .nv-panel { left: 50%; translate: -50% 0; }
-.nv-megabar:not(.width-full).panel-end .nv-panel { right: 16px; }
+.nv-megabar .nv-panel { top: 100%; left: 0; right: 0; border-radius: 0; border-inline: 0; padding: calc(var(--nv-space) * 1.5) calc(var(--nv-space) * 2); }
+/* Compact is the one setting that does not span the bar. */
+.nv-megabar.width-content .nv-panel { right: auto; width: min(640px, calc(100% - 32px)); border-radius: var(--nv-radius); border-inline: var(--nv-border-width) solid var(--nv-border); }
+.nv-megabar.width-content.panel-start .nv-panel { left: 16px; }
+.nv-megabar.width-content.panel-center .nv-panel { left: 50%; translate: -50% 0; }
+.nv-megabar.width-content.panel-end .nv-panel { left: auto; right: 16px; }
 .nv-mega-inner { display: grid; gap: calc(var(--nv-space) * 1.5); }
 .nv-mega-inner.has-aside { grid-template-columns: minmax(0, 1fr) 230px; }
 .nv-columns { display: grid; gap: var(--nv-space); align-content: start; }

@@ -2,14 +2,16 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-export default defineConfig({
-  // Relative asset paths so the build works on GitHub Pages sub-paths as well as Vercel.
-  base: './',
+export default defineConfig(({ isSsrBuild }) => ({
+  // Site root. Set BASE_PATH=/Naviqo/ when hosting under a sub-path such as GitHub Pages.
+  base: process.env.BASE_PATH ?? '/',
   plugins: [react()],
+  // The marketing site is at the root, the application at /app/.
+  build: isSsrBuild ? {} : { rollupOptions: { input: { site: 'index.html', app: 'app/index.html' } } },
   test: {
     environment: 'jsdom',
     globals: true,
     setupFiles: './src/test/setup.ts',
     include: ['src/**/*.test.{ts,tsx}'],
   },
-});
+}));
