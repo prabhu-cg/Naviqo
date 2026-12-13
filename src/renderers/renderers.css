@@ -41,7 +41,6 @@
 .nv-horizontal .align-end .nv-panel { left: auto; right: 0; }
 .nv-panel .nv-list .nv-list { margin-left: var(--nv-space); border-left: 1px solid var(--nv-border); padding-left: 4px; }
 
-.nv-megabar { position: relative; }
 .nv-megabar .nv-panel { top: 100%; left: 0; right: 0; border-radius: 0; border-inline: 0; padding: var(--nv-pad, 18px) calc(var(--nv-space) * 2); }
 /* Compact is the one setting that does not span the bar. */
 .nv-megabar.width-content .nv-panel { right: auto; width: min(var(--mega-max, 640px), calc(100% - 32px)); border-radius: var(--nv-radius); border-inline: var(--nv-border-width) solid var(--nv-border); }

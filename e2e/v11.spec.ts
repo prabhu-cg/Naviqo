@@ -116,3 +116,26 @@ test('the new panels have no automatically detectable accessibility violations',
   const dialog = await new AxeBuilder({ page }).include('[role=dialog]').analyze();
   expect(dialog.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html.slice(0, 140) + ' ' + (n.any[0]?.message ?? '')).join(' | ')}`)).toEqual([]);
 });
+
+test('sticky and floating headers stay in view when the preview scrolls; static ones scroll away', async ({ page }) => {
+  const stage = preview(page);
+  const barTop = () => stage.locator('.nv-bar').evaluate((bar) => bar.getBoundingClientRect().top - bar.closest('.stage')!.getBoundingClientRect().top);
+  const scroll = () => stage.evaluate((el) => { el.scrollTop = 400; });
+  await scroll();
+  expect(await barTop()).toBeLessThan(-100); // default: static, scrolled out of view
+
+  await tab(page, 'Design');
+  await page.getByText('Header', { exact: true }).click();
+  for (const position of ['sticky', 'floating']) {
+    await page.getByLabel('Position').selectOption(position);
+    await scroll();
+    const top = await barTop();
+    expect(top, position).toBeGreaterThanOrEqual(0);
+    expect(top, position).toBeLessThan(20);
+  }
+  await expect(page.getByText(/scroll the preview to see the floating header/i)).toBeVisible();
+
+  // The mega panel still opens against a sticky bar.
+  await preview(page).getByRole('button', { name: /^Product/ }).click();
+  await expect(preview(page).locator('.nv-panel')).toBeVisible();
+});

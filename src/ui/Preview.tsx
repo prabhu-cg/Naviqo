@@ -2,6 +2,7 @@ import { Maximize2, Minimize2, Monitor, Smartphone, Tablet } from 'lucide-react'
 import { MAX_PREVIEW_WIDTH, MIN_PREVIEW_WIDTH } from '../model/responsive';
 import { PATTERN_LABELS, VIEWPORTS } from '../model/types';
 import { useStore } from '../state/store';
+import { resolveTokens } from '../theme/themes';
 import { Stage, VIEWPORT_WIDTHS } from './Stage';
 
 const ICONS = { desktop: Monitor, tablet: Tablet, mobile: Smartphone };
@@ -12,6 +13,7 @@ export function Preview({ full, onToggleFull }: { full?: boolean; onToggleFull?:
   const setViewport = useStore((s) => s.setViewport);
   const previewWidth = useStore((s) => s.previewWidth);
   const setPreviewWidth = useStore((s) => s.setPreviewWidth);
+  const headerMoves = ['sticky', 'floating'].includes(resolveTokens(project.design).headerPosition) && viewport !== 'mobile' && project.pattern !== 'sidebar' && project.pattern !== 'mobile';
   const fallback = viewport === 'mobile' && project.pattern !== 'mobile';
 
   return (
@@ -43,6 +45,7 @@ export function Preview({ full, onToggleFull }: { full?: boolean; onToggleFull?:
           </button>
         )}
       </div>
+      {headerMoves && <p className="muted small-text">The page behind the menu scrolls: scroll the preview to see the {resolveTokens(project.design).headerPosition} header.</p>}
       {project.tree.length === 0 && <p className="empty">Add an item to see it appear here.</p>}
       <Stage project={project} viewport={viewport} width={previewWidth ?? undefined} label="Navigation preview" />
     </div>

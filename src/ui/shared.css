@@ -75,6 +75,9 @@ button:disabled { opacity: 0.5; cursor: default; }
 .stage-frame { position: relative; width: 100%; overflow: hidden; }
 .stage { position: absolute; top: 0; transform-origin: top left; overflow: hidden; display: flex; flex-direction: column; color-scheme: light; background: white; border: 1px solid var(--border-strong); border-radius: 12px; }
 .stage.shows-sidebar { flex-direction: row; }
+/* Bar patterns scroll, so sticky and floating headers can be seen doing their job. */
+.stage.shows-horizontal, .stage.shows-mega { overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; }
+.stage.shows-horizontal .fake-page, .stage.shows-mega .fake-page { flex: none; min-height: 1300px; }
 .fake-page { flex: 1; min-width: 0; padding: 36px 32px; background: white; }
 .fake-page i { display: block; height: 12px; margin-bottom: 12px; border-radius: 6px; background: rgb(0 0 0 / 0.07); }
 .fake-page i.h { width: 45%; height: 30px; margin-bottom: 22px; }

@@ -128,7 +128,8 @@ export function tokenStyle(design: DesignSettings): CSSProperties {
     '--nv-ms': `${t.transitionMs}ms`,
     '--nv-ease': EASING_VALUES[t.easing],
     '--nv-header-h': `${t.headerHeight}px`,
-    '--nv-bar-position': t.headerPosition === 'static' ? 'static' : 'sticky',
+    // `relative` (not `static`) so dropdown panels still position against the bar.
+    '--nv-bar-position': t.headerPosition === 'static' ? 'relative' : 'sticky',
     '--nv-bar-margin': t.headerPosition === 'floating' ? '10px 12px 0' : '0',
     '--nv-bar-radius': t.headerPosition === 'floating' ? 'var(--nv-radius)' : '0',
     '--nv-bar-shadow': t.headerPosition === 'floating' ? 'var(--nv-shadow)' : 'none',

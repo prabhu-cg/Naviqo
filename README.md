@@ -110,7 +110,7 @@ On a project sub-path, `robots.txt` is not at the domain root, so crawlers will 
 
 ## Testing checklist
 
-Automated (`npm test`, `npm run test:e2e`; 210 unit and 34 end-to-end tests at V1.1): app behaviour, V1.1 features, V1.0 compatibility and migration, large hierarchies, responsive breakpoints, imports and backups; every website page pre-rendered with unique metadata and no console errors; internal links and anchors; axe scan with no serious violations in light and dark; no sideways scroll at 360px and 768px; mobile menu by keyboard; app links and templates; inactive contact form; feature availability matching the app.
+Automated (`npm test`, `npm run test:e2e`; 210 unit and 35 end-to-end tests at V1.1): app behaviour, V1.1 features, V1.0 compatibility and migration, large hierarchies, responsive breakpoints, imports and backups; every website page pre-rendered with unique metadata and no console errors; internal links and anchors; axe scan with no serious violations in light and dark; no sideways scroll at 360px and 768px; mobile menu by keyboard; app links and templates; inactive contact form; feature availability matching the app.
 
 By hand, before launch:
 
