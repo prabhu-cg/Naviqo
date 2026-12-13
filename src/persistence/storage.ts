@@ -90,3 +90,42 @@ export const deleteProject = (id: string) =>
   }));
 
 export const setLastProject = (id: string | null) => write((envelope) => ({ ...envelope, lastProjectId: id }));
+
+/** Restore points: copies of projects that were replaced by a restore, kept so the change can be reversed. */
+export const RESTORE_KEY = 'naviqo:restore-points';
+const RESTORE_LIMIT = 10;
+
+export interface RestorePoint {
+  id: string;
+  savedAt: string;
+  reason: string;
+  /** Raw JSON, validated again when restored. */
+  project: unknown;
+}
+
+export function listRestorePoints(): RestorePoint[] {
+  try {
+    const data = JSON.parse(localStorage.getItem(RESTORE_KEY) ?? '[]');
+    return Array.isArray(data) ? data.filter((p) => p && typeof p.id === 'string' && p.project) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function addRestorePoint(project: Project, reason: string): boolean {
+  try {
+    const point: RestorePoint = { id: `${project.id}@${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, savedAt: new Date().toISOString(), reason, project };
+    localStorage.setItem(RESTORE_KEY, JSON.stringify([point, ...listRestorePoints()].slice(0, RESTORE_LIMIT)));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function removeRestorePoint(id: string) {
+  try {
+    localStorage.setItem(RESTORE_KEY, JSON.stringify(listRestorePoints().filter((p) => p.id !== id)));
+  } catch {
+    /* nothing to remove if storage is blocked */
+  }
+}

@@ -1,6 +1,9 @@
+import { useState } from 'react';
 import { findItem } from '../model/tree';
 import { BEHAVIOURS, LINK_TYPES, VIEWPORTS, type Behaviour, type LinkType, type Target } from '../model/types';
 import { ICONS } from '../renderers/icons';
+import { ImageField } from './ImageField';
+import { IconPicker, iconLabel } from './IconPicker';
 import { useStore } from '../state/store';
 import { Field, Toggle, UrlInput } from './common';
 import { LINK_TYPE_LABELS, URL_HINTS } from './FormEditor';
@@ -12,6 +15,7 @@ export function ItemPanel() {
   const id = useStore((s) => s.selectedId);
   const { patchItem, addItem, addSibling, duplicate, requestDelete } = useStore.getState();
   const item = id ? findItem(tree, id) : undefined;
+  const [picking, setPicking] = useState(false);
 
   if (!item) return <p className="empty">Select an item in the layers or an editor to see its properties.</p>;
   const patch = (p: Parameters<typeof patchItem>[1]) => patchItem(item.id, p);
@@ -24,18 +28,20 @@ export function ItemPanel() {
       <Field label="Description">{(f) => <textarea id={f} rows={2} maxLength={300} value={item.description} onChange={(e) => patch({ description: e.target.value })} />}</Field>
       <div className="two">
         <Field label="Icon">
-          {(f) => (
-            <select id={f} value={item.icon} onChange={(e) => patch({ icon: e.target.value })}>
-              <option value="">None</option>
-              {Object.keys(ICONS).map((k) => <option key={k} value={k}>{k}</option>)}
-            </select>
-          )}
+          {(f) => {
+            const Icon = ICONS[item.icon];
+            return (
+              <button id={f} type="button" className="btn icon-trigger" aria-haspopup="dialog" onClick={() => setPicking(true)}>
+                {Icon ? <Icon size={16} aria-hidden /> : null}<span>{iconLabel(item.icon)}</span>
+              </button>
+            );
+          }}
         </Field>
         <Field label="Badge">{(f) => <input id={f} value={item.badge} maxLength={24} placeholder="New" onChange={(e) => patch({ badge: e.target.value })} />}</Field>
       </div>
-      <Field label="Image URL" hint={<p className="hint">Shown in mega menu feature areas.</p>}>
-        {(f) => <UrlInput id={f} isImage value={item.image} placeholder="https://…" onChange={(image) => patch({ image })} />}
-      </Field>
+      {picking && <IconPicker value={item.icon} onPick={(icon) => patch({ icon })} onClose={() => setPicking(false)} />}
+      <ImageField label="Image" value={item.image} onChange={(image) => patch({ image })}
+        hint="Shown on featured cards and in the panel’s side area. Uploads are resized in your browser." />
       <Toggle label="Featured" checked={item.featured} onChange={(featured) => patch({ featured })} />
       <Toggle label="Use as group heading" checked={item.isGroupHeading} onChange={(isGroupHeading) => patch({ isGroupHeading })} />
 

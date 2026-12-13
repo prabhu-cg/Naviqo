@@ -7,7 +7,7 @@ const AREAS: { title: string; text: string; points: string[]; shot?: keyof typeo
   { title: 'Navigation hierarchy editor', text: 'A layers panel holds the whole structure.', points: ['Add, duplicate, delete and reorder', 'Drag to nest and unnest', 'Expand and collapse levels', 'Item types and child counts', 'Undo and redo'], shot: 'workspace' },
   { title: 'Form editor', text: 'Fill in fields, one item at a time.', points: ['Names and descriptions', 'Link types and addresses', 'Inline messages when something is missing or unsafe'], shot: 'form-editor' },
   { title: 'Visual editor', text: 'Arrange the structure as columns of items.', points: ['Drop on a gap to move between groups', 'Drop on an item to nest', 'Rename in place'], shot: 'visual-editor' },
-  { title: 'Variation management', text: 'Save a pattern, theme and layout without touching your content.', points: ['Three saved variations per project in Free', 'Compare side by side', 'Apply or delete at any time'], shot: 'compare' },
+  { title: 'Variation management', text: 'Save a pattern, theme and layout without touching your content.', points: ['Twelve saved variations per project in Free', 'Five one-click visual styles', 'Compare side by side', 'Apply or delete at any time'], shot: 'compare' },
   { title: 'Navigation Insights', text: 'Basic checks point to the item that needs attention.', points: ['Labels, links and structure', 'Theme contrast and text size', 'A detailed health report is coming to Pro'], shot: 'checks' },
 ];
 

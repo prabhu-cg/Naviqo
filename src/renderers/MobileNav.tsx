@@ -1,7 +1,7 @@
 import { ArrowLeft, ChevronDown, ChevronRight, Menu, X } from 'lucide-react';
-import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import type { NavItem } from '../model/types';
-import { ItemContent, NavLink, type RendererProps } from './shared';
+import { ItemContent, NavLink, useNav, type RendererProps } from './shared';
 
 function findIn(items: NavItem[], id: string): NavItem | undefined {
   for (const item of items) {
@@ -114,13 +114,16 @@ function DrillDown({ props, close }: { props: RendererProps; close(): void }) {
 export function MobileNav(props: RendererProps) {
   const { layout, viewport } = props;
   const variant = layout.mobileVariant;
-  const [open, setOpen] = useState(false);
+  const { auditOpen } = useNav();
+  const uid = useId();
+  const panelId = `nv-mobile-${uid.replace(/:/g, '')}`;
+  const [open, setOpen] = useState(!!auditOpen);
   const openerRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const overlay = variant !== 'accordion';
 
-  useEffect(() => setOpen(false), [variant, viewport]);
+  useEffect(() => setOpen(!!auditOpen), [variant, viewport, auditOpen]);
   useEffect(() => {
     if (open && overlay) closeRef.current?.focus({ preventScroll: true });
   }, [open, overlay]);
@@ -155,19 +158,19 @@ export function MobileNav(props: RendererProps) {
       <header className="nv-bar">
         <span className="nv-brand">{layout.brand}</span>
         <button ref={openerRef} type="button" className="nv-iconbtn" aria-label={open ? 'Close menu' : 'Open menu'}
-          aria-expanded={open} onClick={() => setOpen(!open)}>
+          aria-expanded={open} aria-controls={panelId} onClick={() => setOpen(!open)}>
           {open && !overlay ? <X size={22} aria-hidden /> : <Menu size={22} aria-hidden />}
         </button>
       </header>
       {open && !overlay && (
-        <nav aria-label="Mobile" className="nv-inline">
+        <nav id={panelId} aria-label="Mobile" className="nv-inline">
           <Accordion items={props.tree} props={props} close={close} />
         </nav>
       )}
       {open && overlay && (
         <div className="nv-overlay">
           {variant === 'drawer' && <div className="nv-scrim" onClick={close} data-testid="scrim" />}
-          <div ref={dialogRef} className="nv-sheet" role="dialog" aria-modal="true" aria-label="Menu">
+          <div ref={dialogRef} className="nv-sheet" id={panelId} role="dialog" aria-modal="true" aria-label="Menu">
             <div className="nv-sheet-head">
               <span className="nv-brand">{layout.brand}</span>
               <button ref={closeRef} type="button" className="nv-iconbtn" aria-label="Close menu" onClick={close}>

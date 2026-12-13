@@ -1,4 +1,5 @@
 import { Maximize2, Minimize2, Monitor, Smartphone, Tablet } from 'lucide-react';
+import { MAX_PREVIEW_WIDTH, MIN_PREVIEW_WIDTH } from '../model/responsive';
 import { PATTERN_LABELS, VIEWPORTS } from '../model/types';
 import { useStore } from '../state/store';
 import { Stage, VIEWPORT_WIDTHS } from './Stage';
@@ -9,6 +10,8 @@ export function Preview({ full, onToggleFull }: { full?: boolean; onToggleFull?:
   const project = useStore((s) => s.project)!;
   const viewport = useStore((s) => s.viewport);
   const setViewport = useStore((s) => s.setViewport);
+  const previewWidth = useStore((s) => s.previewWidth);
+  const setPreviewWidth = useStore((s) => s.setPreviewWidth);
   const fallback = viewport === 'mobile' && project.pattern !== 'mobile';
 
   return (
@@ -26,8 +29,14 @@ export function Preview({ full, onToggleFull }: { full?: boolean; onToggleFull?:
           })}
         </div>
         <span className="muted small-text">
-          {fallback ? `Phones use the ${project.layout.mobileVariant} menu` : PATTERN_LABELS[project.pattern]} · {VIEWPORT_WIDTHS[viewport]}px
+          {fallback ? `Phones use the ${project.layout.mobileVariant} menu` : PATTERN_LABELS[project.pattern]} · {previewWidth ?? VIEWPORT_WIDTHS[viewport]}px
         </span>
+        <label className="width-control">
+          <span>Width</span>
+          <input type="range" min={MIN_PREVIEW_WIDTH} max={MAX_PREVIEW_WIDTH} step={10} value={previewWidth ?? VIEWPORT_WIDTHS[viewport]}
+            aria-label="Preview width" aria-valuetext={`${previewWidth ?? VIEWPORT_WIDTHS[viewport]} pixels, ${viewport} layout`}
+            onChange={(e) => setPreviewWidth(Number(e.target.value))} />
+        </label>
         {onToggleFull && (
           <button type="button" className="icon-btn" aria-label="Full-screen canvas" aria-pressed={full} title="Full-screen canvas ( F )" onClick={onToggleFull}>
             {full ? <Minimize2 size={16} aria-hidden /> : <Maximize2 size={16} aria-hidden />}
@@ -35,7 +44,7 @@ export function Preview({ full, onToggleFull }: { full?: boolean; onToggleFull?:
         )}
       </div>
       {project.tree.length === 0 && <p className="empty">Add an item to see it appear here.</p>}
-      <Stage project={project} viewport={viewport} label="Navigation preview" />
+      <Stage project={project} viewport={viewport} width={previewWidth ?? undefined} label="Navigation preview" />
     </div>
   );
 }

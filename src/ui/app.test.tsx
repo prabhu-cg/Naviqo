@@ -1,5 +1,6 @@
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { FREE_VARIATION_LIMIT } from '../config/entitlements';
 import { runChecks } from '../checks/accessibility';
 import { parseProject } from '../model/schema';
 import { projectFromTemplate } from '../model/templates';
@@ -82,13 +83,12 @@ describe('workspace', () => {
     expect(menu).toHaveFocus();
   });
 
-  it('saves at most three variations and leaves content alone', async () => {
+  it('caps saved variations at the Free limit and leaves content alone', async () => {
     const user = start('saas');
     const content = JSON.stringify(useStore.getState().project!.tree);
     await user.click(screen.getByRole('tab', { name: 'Ideas' }));
-    await user.click(screen.getByRole('button', { name: 'Suggest patterns' }));
-    for (const button of screen.getAllByRole('button', { name: 'Save as variation' })) await user.click(button);
-    expect(useStore.getState().project!.variations).toHaveLength(3);
+    for (let i = 0; i < FREE_VARIATION_LIMIT + 2; i++) act(() => void useStore.getState().saveVariation());
+    expect(useStore.getState().project!.variations).toHaveLength(FREE_VARIATION_LIMIT);
     expect(screen.getByRole('button', { name: 'Save current design' })).toBeDisabled();
     expect(JSON.stringify(useStore.getState().project!.tree)).toBe(content);
   });

@@ -1,28 +1,41 @@
 import {
-  FONTS, MOBILE_VARIANTS, PATTERN_LABELS, PATTERNS, SHADOWS, THEME_IDS,
-  type DesignTokens, type FontChoice, type LayoutSettings, type MobileVariant, type Pattern, type ShadowChoice,
+  ACTIVE_INDICATORS, EASINGS, FOCUS_STYLES, FONTS, HEADER_POSITIONS, ICON_PLACEMENTS, MOBILE_VARIANTS, PATTERN_LABELS, PATTERNS, SHADOWS, THEME_IDS,
+  type ActiveIndicator, type DesignTokens, type Easing, type FocusStyle, type FontChoice, type HeaderPosition, type IconPlacement,
+  type LayoutSettings, type MobileVariant, type Pattern, type ShadowChoice,
 } from '../model/types';
 import { useStore } from '../state/store';
 import { FONT_LABELS, resolveTokens, THEMES } from '../theme/themes';
-import { Field, Toggle, UrlInput } from './common';
+import { ColourField, Field, Range, Section, Toggle } from './common';
 
 const COLOURS = [
   ['background', 'Background'], ['text', 'Text'], ['accent', 'Accent'], ['panelBackground', 'Menu panel'], ['borderColor', 'Border colour'],
 ] as const;
 
-const RANGES: [keyof DesignTokens, string, number, number, number][] = [
-  ['fontSize', 'Font size', 12, 22, 1],
-  ['fontWeight', 'Font weight', 300, 800, 100],
-  ['spacing', 'Spacing', 4, 28, 1],
-  ['radius', 'Corner radius', 0, 24, 1],
-  ['borderWidth', 'Border width', 0, 4, 1],
-];
+const cap = (v: string) => v[0].toUpperCase() + v.slice(1).replace(/-/g, ' ');
+
+function Select<T extends string>({ label, value, options, onChange, names }: {
+  label: string; value: T; options: readonly T[]; onChange(value: T): void; names?: Partial<Record<T, string>>;
+}) {
+  return (
+    <Field label={label}>
+      {(f) => (
+        <select id={f} value={value} onChange={(e) => onChange(e.target.value as T)}>
+          {options.map((o) => <option key={o} value={o}>{names?.[o] ?? cap(o)}</option>)}
+        </select>
+      )}
+    </Field>
+  );
+}
 
 export function DesignPanel() {
   const project = useStore((s) => s.project)!;
-  const { setMeta, setTheme, setToken, setLayout, setCta } = useStore.getState();
+  const { setMeta, setTheme, setToken, setLayout, setBreakpoints, resetTokens } = useStore.getState();
   const { design, layout, pattern } = project;
   const t = resolveTokens(design);
+  const set = <K extends keyof DesignTokens>(key: K) => (value: DesignTokens[K]) => setToken(key, value);
+  const n = (key: keyof DesignTokens, label: string, min: number, max: number, step = 1, unit = '') => (
+    <Range key={key} label={label} min={min} max={max} step={step} unit={unit} value={t[key] as number} onChange={(v) => setToken(key, v as never)} />
+  );
 
   return (
     <div className="stack-gap">
@@ -37,105 +50,120 @@ export function DesignPanel() {
         {(f) => <textarea id={f} rows={2} maxLength={300} value={project.description} onChange={(e) => setMeta({ description: e.target.value })} />}
       </Field>
 
-      <h3>Layout</h3>
-      <Field label="Brand name">{(f) => <input id={f} value={layout.brand} maxLength={60} onChange={(e) => setLayout({ brand: e.target.value })} />}</Field>
-      {(pattern === 'horizontal' || pattern === 'mega') && (
-        <Field label="Alignment">
-          {(f) => (
-            <select id={f} value={layout.alignment} onChange={(e) => setLayout({ alignment: e.target.value as LayoutSettings['alignment'] })}>
-              <option value="start">Left</option><option value="center">Centre</option><option value="end">Right</option>
-            </select>
-          )}
-        </Field>
-      )}
-      {pattern === 'mega' && (
-        <div className="two">
-          <Field label="Columns">
-            {(f) => (
-              <select id={f} value={layout.megaColumns} onChange={(e) => setLayout({ megaColumns: Number(e.target.value) as 2 | 3 | 4 })}>
-                <option value={2}>2</option><option value={3}>3</option><option value={4}>4</option>
-              </select>
-            )}
-          </Field>
-          <Field label="Panel width">
-            {(f) => (
-              <select id={f} value={layout.megaWidth === 'content' ? 'content' : 'full'} onChange={(e) => setLayout({ megaWidth: e.target.value as LayoutSettings['megaWidth'] })}>
-                <option value="full">Full width</option><option value="content">Compact</option>
-              </select>
-            )}
-          </Field>
-        </div>
-      )}
-      {pattern === 'sidebar' && <Toggle label="Start collapsed" checked={layout.sidebarCollapsed} onChange={(sidebarCollapsed) => setLayout({ sidebarCollapsed })} />}
-      <Field label={pattern === 'mobile' ? 'Mobile style' : 'Menu style on phones'}>
-        {(f) => (
-          <select id={f} value={layout.mobileVariant} onChange={(e) => setLayout({ mobileVariant: e.target.value as MobileVariant })}>
-            {MOBILE_VARIANTS.map((v) => <option key={v} value={v}>{{ drawer: 'Drawer', fullscreen: 'Full screen', accordion: 'Accordion' }[v]}</option>)}
-          </select>
+      <Section title="Layout" defaultOpen>
+        <Field label="Brand name">{(f) => <input id={f} value={layout.brand} maxLength={60} onChange={(e) => setLayout({ brand: e.target.value })} />}</Field>
+        {(pattern === 'horizontal' || pattern === 'mega') && (
+          <Select label="Alignment" value={layout.alignment} options={['start', 'center', 'end'] as const}
+            names={{ start: 'Left', center: 'Centre', end: 'Right' }} onChange={(alignment) => setLayout({ alignment: alignment as LayoutSettings['alignment'] })} />
         )}
-      </Field>
-      <Toggle label="Show icons" checked={layout.showIcons} onChange={(showIcons) => setLayout({ showIcons })} />
-      <Toggle label="Show descriptions" checked={layout.showDescriptions} onChange={(showDescriptions) => setLayout({ showDescriptions })} />
+        {pattern === 'sidebar' && <Toggle label="Start collapsed" checked={layout.sidebarCollapsed} onChange={(sidebarCollapsed) => setLayout({ sidebarCollapsed })} />}
+        <Select<MobileVariant> label={pattern === 'mobile' ? 'Mobile style' : 'Menu style on phones'} value={layout.mobileVariant}
+          options={MOBILE_VARIANTS} names={{ drawer: 'Drawer', fullscreen: 'Full screen', accordion: 'Accordion' }} onChange={(mobileVariant) => setLayout({ mobileVariant })} />
+        <Toggle label="Show icons" checked={layout.showIcons} onChange={(showIcons) => setLayout({ showIcons })} />
+        <Toggle label="Show descriptions" checked={layout.showDescriptions} onChange={(showDescriptions) => setLayout({ showDescriptions })} />
+        {layout.showIcons && (
+          <Select<IconPlacement> label="Icon placement" value={layout.iconPlacement} options={ICON_PLACEMENTS}
+            names={{ left: 'Before the label', top: 'Above the label', right: 'After the label' }} onChange={(iconPlacement) => setLayout({ iconPlacement })} />
+        )}
+      </Section>
 
-      {pattern === 'mega' && (
-        <>
-          <h3>Featured call to action</h3>
-          <Toggle label="Show call to action" checked={layout.cta.enabled} onChange={(enabled) => setCta({ enabled })} />
-          {layout.cta.enabled && (
-            <>
-              <Field label="Heading">{(f) => <input id={f} value={layout.cta.title} maxLength={80} onChange={(e) => setCta({ title: e.target.value })} />}</Field>
-              <Field label="Text">{(f) => <input id={f} value={layout.cta.text} maxLength={200} onChange={(e) => setCta({ text: e.target.value })} />}</Field>
-              <Field label="Button label">{(f) => <input id={f} value={layout.cta.label} maxLength={40} onChange={(e) => setCta({ label: e.target.value })} />}</Field>
-              <Field label="Button URL">{(f) => <UrlInput id={f} value={layout.cta.url} onChange={(url) => setCta({ url })} />}</Field>
-              <Field label="Feature image URL">{(f) => <UrlInput id={f} isImage value={layout.cta.image} onChange={(image) => setCta({ image })} />}</Field>
-            </>
-          )}
-        </>
-      )}
+      <Section title="Theme" defaultOpen>
+        <div className="themes" role="group" aria-label="Theme">
+          {THEME_IDS.map((id) => {
+            const theme = THEMES[id];
+            return (
+              <button key={id} type="button" className="theme" aria-pressed={design.themeId === id} onClick={() => setTheme(id)}>
+                <span className="swatch" style={{ background: theme.tokens.background }}>
+                  <i style={{ background: theme.tokens.text }} /><i style={{ background: theme.tokens.accent }} />
+                </span>
+                {theme.name}
+              </button>
+            );
+          })}
+        </div>
+      </Section>
 
-      <h3>Theme</h3>
-      <div className="themes" role="group" aria-label="Theme">
-        {THEME_IDS.map((id) => {
-          const theme = THEMES[id];
-          return (
-            <button key={id} type="button" className="theme" aria-pressed={design.themeId === id} onClick={() => setTheme(id)}>
-              <span className="swatch" style={{ background: theme.tokens.background }}>
-                <i style={{ background: theme.tokens.text }} /><i style={{ background: theme.tokens.accent }} />
-              </span>
-              {theme.name}
-            </button>
-          );
-        })}
-      </div>
+      <Section title="Colour" defaultOpen>
+        <div className="two">
+          {COLOURS.map(([key, label]) => <ColourField key={key} label={label} value={t[key]} fallback={t[key]} onChange={set(key)} />)}
+        </div>
+      </Section>
 
-      <h3>Customise</h3>
-      <div className="two">
-        {COLOURS.map(([key, label]) => (
-          <Field key={key} label={label}>{(f) => <input id={f} type="color" value={t[key]} onChange={(e) => setToken(key, e.target.value)} />}</Field>
-        ))}
-      </div>
-      <div className="two">
-        <Field label="Typography">
-          {(f) => (
-            <select id={f} value={t.font} onChange={(e) => setToken('font', e.target.value as FontChoice)}>
-              {FONTS.map((v) => <option key={v} value={v}>{FONT_LABELS[v]}</option>)}
-            </select>
+      <Section title="Typography">
+        <Select<FontChoice> label="Typeface" value={t.font} options={FONTS} names={FONT_LABELS} onChange={set('font')} />
+        {n('fontSize', 'Font size', 12, 22, 1, 'px')}
+        {n('fontWeight', 'Font weight', 300, 800, 100)}
+        {n('letterSpacing', 'Letter spacing', -0.05, 0.2, 0.01, 'em')}
+        {n('lineHeight', 'Line height', 1.1, 2, 0.05)}
+      </Section>
+
+      <Section title="Spacing">
+        {n('spacing', 'Item spacing', 4, 28, 1, 'px')}
+        {n('itemGap', 'Gap between items', 0, 24, 1, 'px')}
+        {n('panelPadding', 'Panel padding', 4, 56, 2, 'px')}
+      </Section>
+
+      <Section title="Border and radius">
+        {n('radius', 'Corner radius', 0, 28, 1, 'px')}
+        {n('borderWidth', 'Border width', 0, 6, 1, 'px')}
+      </Section>
+
+      <Section title="Shadow">
+        <Select<ShadowChoice> label="Shadow" value={t.shadow} options={SHADOWS} onChange={set('shadow')} />
+        {t.shadow === 'custom' && (
+          <>
+            {n('shadowY', 'Vertical offset', 0, 40, 1, 'px')}
+            {n('shadowBlur', 'Blur', 0, 80, 1, 'px')}
+            {n('shadowOpacity', 'Opacity', 0, 60, 1, '%')}
+          </>
+        )}
+      </Section>
+
+      <Section title="Hover, focus and active">
+        <h4>Hover</h4>
+        <div className="two">
+          <ColourField auto label="Hover background" value={t.hoverBackground} fallback={t.accent} onChange={set('hoverBackground')} />
+          <ColourField auto label="Hover text" value={t.hoverText} fallback={t.text} onChange={set('hoverText')} />
+        </div>
+        <h4>Keyboard focus</h4>
+        <Select<FocusStyle> label="Focus style" value={t.focusStyle} options={FOCUS_STYLES} names={{ ring: 'Ring', underline: 'Underline', none: 'None (not recommended)' }} onChange={set('focusStyle')} />
+        {t.focusStyle !== 'none' && (
+          <>
+            <ColourField auto label="Focus colour" value={t.focusColor} fallback={t.accent} onChange={set('focusColor')} />
+            {n('focusWidth', 'Focus width', 1, 6, 1, 'px')}
+            {t.focusStyle === 'ring' && n('focusOffset', 'Focus offset', 0, 6, 1, 'px')}
+          </>
+        )}
+        <h4>Active and selected</h4>
+        <Select<ActiveIndicator> label="Current page marker" value={t.activeIndicator} options={ACTIVE_INDICATORS}
+          names={{ underline: 'Underline', pill: 'Pill', tint: 'Tint', none: 'None' }} onChange={set('activeIndicator')} />
+        <div className="two">
+          <ColourField auto label="Active colour" value={t.activeColor} fallback={t.accent} onChange={set('activeColor')} />
+          {(t.activeIndicator === 'pill' || t.activeIndicator === 'tint') && (
+            <ColourField auto label="Active background" value={t.activeBackground} fallback={t.accent} onChange={set('activeBackground')} />
           )}
-        </Field>
-        <Field label="Shadow">
-          {(f) => (
-            <select id={f} value={t.shadow} onChange={(e) => setToken('shadow', e.target.value as ShadowChoice)}>
-              {SHADOWS.map((v) => <option key={v} value={v}>{v[0].toUpperCase() + v.slice(1)}</option>)}
-            </select>
-          )}
-        </Field>
-      </div>
-      {RANGES.map(([key, label, min, max, step]) => (
-        <Field key={key} label={`${label}: ${t[key]}`}>
-          {(f) => <input id={f} type="range" min={min} max={max} step={step} value={t[key] as number} onChange={(e) => setToken(key, Number(e.target.value))} />}
-        </Field>
-      ))}
-      <button type="button" className="btn small" disabled={!Object.keys(design.overrides).length} onClick={() => setTheme(design.themeId)}>
+        </div>
+      </Section>
+
+      <Section title="Transitions">
+        {n('transitionMs', 'Duration', 0, 600, 10, 'ms')}
+        <Select<Easing> label="Easing" value={t.easing} options={EASINGS} names={{ 'ease-out': 'Ease out', 'ease-in-out': 'Ease in and out', linear: 'Linear', spring: 'Springy' }} onChange={set('easing')} />
+        <p className="hint">Animation is switched off for visitors who prefer reduced motion.</p>
+      </Section>
+
+      <Section title="Header">
+        {n('headerHeight', 'Header height', 48, 120, 2, 'px')}
+        <Select<HeaderPosition> label="Position" value={t.headerPosition} options={HEADER_POSITIONS}
+          names={{ static: 'Static (scrolls away)', sticky: 'Sticky (stays at the top)', floating: 'Floating (inset, rounded)' }} onChange={set('headerPosition')} />
+      </Section>
+
+      <Section title="Breakpoints">
+        <p className="hint">Pages at or below these widths use the tablet or mobile layout. Test them with the width slider in the preview.</p>
+        <Range label="Tablet layout up to" value={layout.breakpoints.tablet} min={700} max={1400} step={10} unit="px" onChange={(tablet) => setBreakpoints({ tablet })} />
+        <Range label="Mobile layout up to" value={layout.breakpoints.mobile} min={360} max={900} step={10} unit="px" onChange={(mobile) => setBreakpoints({ mobile })} />
+      </Section>
+
+      <button type="button" className="btn small" disabled={!Object.keys(design.overrides).length} onClick={() => resetTokens(Object.keys(design.overrides) as (keyof DesignTokens)[])}>
         Reset to theme defaults
       </button>
     </div>

@@ -11,7 +11,7 @@ This repository holds two things that share design tokens, renderers and the rul
 | Marketing website | `/` | `src/site/` |
 | Application | `/app/` | `src/` (entry `app/index.html`) |
 
-V1.0 is preview-only: it does not export HTML, CSS or React code.
+V1.1 is preview-only: it does not export HTML, CSS or React code. See [CHANGELOG.md](CHANGELOG.md) and [docs/V1.1.md](docs/V1.1.md).
 
 ## Features
 
@@ -19,8 +19,9 @@ V1.0 is preview-only: it does not export HTML, CSS or React code.
 - **Two editors on one model:** a Form editor and a Visual board, plus a layers panel, all updating the live preview immediately.
 - **Live preview:** desktop (1120px), tablet (768px) and mobile (375px), running the real renderers. Links never navigate away.
 - **Six themes** with colour, type, spacing, radius, border and shadow controls.
-- **Navigation Intelligence:** rule-based pattern suggestions, side-by-side comparison, three saved variations per project.
-- **Basic accessibility checks**, JSON import/export, autosave, undo/redo.
+- **V1.1 Advanced Designer:** a visual mega menu builder (2–4 columns, column widths, drag-and-drop grouping, featured links, image cards, banners, calls to action); a full appearance editor (typography, colour, spacing, borders, shadows, hover/focus/active states, transitions, header height and position, custom breakpoints); five one-click visual styles and twelve saved variations per project; a searchable icon library and local image upload; an accessibility audit that explains each problem and its fix; versioned JSON import/export, whole-library backup and restore. Details in [docs/V1.1.md](docs/V1.1.md).
+- **Navigation Intelligence:** rule-based pattern suggestions, side-by-side comparison, twelve saved variations per project and five one-click visual styles.
+- **Accessibility audit**, JSON import/export and backup, autosave, undo/redo.
 - **Light and dark app themes**, collapsible panels and shortcuts: `[` and `]` toggle the side panels, `F` full-screen canvas, `Esc` to leave. See [DESIGN.md](DESIGN.md).
 
 ## Install and run
@@ -109,7 +110,7 @@ On a project sub-path, `robots.txt` is not at the domain root, so crawlers will 
 
 ## Testing checklist
 
-Automated (`npm test`, `npm run test:e2e`): app behaviour; every website page pre-rendered with unique metadata and no console errors; internal links and anchors; axe scan with no serious violations in light and dark; no sideways scroll at 360px and 768px; mobile menu by keyboard; app links and templates; inactive contact form; feature availability matching the app.
+Automated (`npm test`, `npm run test:e2e`; 210 unit and 34 end-to-end tests at V1.1): app behaviour, V1.1 features, V1.0 compatibility and migration, large hierarchies, responsive breakpoints, imports and backups; every website page pre-rendered with unique metadata and no console errors; internal links and anchors; axe scan with no serious violations in light and dark; no sideways scroll at 360px and 768px; mobile menu by keyboard; app links and templates; inactive contact form; feature availability matching the app.
 
 By hand, before launch:
 
@@ -135,7 +136,8 @@ By hand, before launch:
 src/
   model/        types, tree operations, drag projection, URL safety, schema + migrations, templates
   recommend/    deterministic scoring engine
-  checks/       accessibility checks
+  checks/       accessibility audit: model rules, rendered-markup rules, off-screen render audit
+  media/        local image resizing
   config/       Free/Pro entitlements
   theme/        design tokens and themes
   persistence/  LocalStorage and JSON transfer
@@ -150,7 +152,7 @@ Data flows one way: an editor calls a store action, the action produces a new `P
 
 ### Data model
 
-Defined in `src/model/types.ts`. A `Project` has `schemaVersion`, ID, name, description, pattern, `tree` of `NavItem`s (unlimited nesting in the type), `design`, `layout`, `variations` and timestamps. A `Variation` holds only pattern, design and layout, so saving or applying one cannot change your content.
+Defined in `src/model/types.ts`. A `Project` has `schemaVersion`, ID, name, description, pattern, `tree` of `NavItem`s (unlimited nesting in the type), `design`, `layout`, `variations` and timestamps. A `Variation` holds only pattern, design and layout, so saving or applying one cannot change your content. Schema 2 (V1.1) added `layout.mega`, `layout.iconPlacement`, `layout.breakpoints` and the extra design tokens; schema-1 files are upgraded on the way in (`MIGRATIONS[1]`).
 
 To change the schema: bump `SCHEMA_VERSION` and add a step to `MIGRATIONS` in `src/model/schema.ts`.
 
@@ -162,7 +164,7 @@ To change the schema: bump `SCHEMA_VERSION` and add a step to `MIGRATIONS` in `s
 
 - Only `http`, `https`, `mailto`, `tel`, relative paths and anchors are accepted. Unsafe values are never written to the model, and imports containing them are rejected.
 - User text is rendered as text; no HTML injection or dynamic code execution.
-- Imports are limited to 2 MB, 2,000 items and 20 levels, and validated before use.
+- Imports are limited to 8 MB, 2,000 items and 20 levels, and validated in full before anything is applied. Uploaded images are re-encoded in the browser as PNG, JPEG, WebP or GIF (never SVG) and limited to about 400 KB each.
 - New-tab links use `rel="noopener noreferrer"`.
 - Image URLs you add are loaded from their host, which sees that request. Be aware of this when opening projects from other people.
 

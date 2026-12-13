@@ -1,11 +1,13 @@
 /** Runtime validation and migration for anything read from storage or imported. */
 import { z } from 'zod';
 import { flatten } from './tree';
+import { defaultBreakpoints, defaultMega } from './factory';
 import {
-  BEHAVIOURS, FONTS, LINK_TYPES, MOBILE_VARIANTS, PATTERNS, SCHEMA_VERSION, SHADOWS, TARGETS, THEME_IDS,
+  ACTIVE_INDICATORS, BEHAVIOURS, EASINGS, FEATURED_STYLES, FOCUS_STYLES, FONTS, HEADER_POSITIONS, ICON_PLACEMENTS, IMAGE_POSITIONS,
+  LINK_TYPES, MEGA_ITEM_STYLES, MOBILE_VARIANTS, PATTERNS, SCHEMA_VERSION, SHADOWS, TARGETS, THEME_IDS,
   type NavItem, type Project,
 } from './types';
-import { hasSafeScheme, isSafeImageUrl } from './url';
+import { hasSafeScheme, isSafeImageUrl, MAX_DATA_IMAGE_CHARS } from './url';
 
 export const LIMITS = { depth: 20, items: 2000 };
 
@@ -13,8 +15,10 @@ const id = z.string().min(1).max(80);
 const short = z.string().max(300);
 const long = z.string().max(2000);
 const link = long.refine(hasSafeScheme, 'unsafe URL scheme');
-const image = long.refine(isSafeImageUrl, 'images must use http(s) or a relative path');
+const image = z.string().max(MAX_DATA_IMAGE_CHARS).refine(isSafeImageUrl, 'images must use http(s) or a relative path');
 const colour = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'expected a #rrggbb colour');
+/** `''` means "derive it from the accent". */
+const optionalColour = z.union([colour, z.literal('')]);
 
 const item: z.ZodType<NavItem> = z.lazy(() =>
   z.object({
@@ -49,10 +53,53 @@ const tokens = z
     radius: z.number().min(0).max(32),
     borderWidth: z.number().min(0).max(6),
     shadow: z.enum(SHADOWS),
+    letterSpacing: z.number().min(-0.05).max(0.3),
+    lineHeight: z.number().min(1).max(2.4),
+    itemGap: z.number().min(0).max(32),
+    panelPadding: z.number().min(0).max(80),
+    shadowY: z.number().min(0).max(60),
+    shadowBlur: z.number().min(0).max(120),
+    shadowOpacity: z.number().min(0).max(80),
+    hoverBackground: optionalColour,
+    hoverText: optionalColour,
+    focusColor: optionalColour,
+    focusWidth: z.number().min(1).max(8),
+    focusOffset: z.number().min(0).max(8),
+    focusStyle: z.enum(FOCUS_STYLES),
+    activeColor: optionalColour,
+    activeBackground: optionalColour,
+    activeIndicator: z.enum(ACTIVE_INDICATORS),
+    transitionMs: z.number().min(0).max(1000),
+    easing: z.enum(EASINGS),
+    headerHeight: z.number().min(40).max(160),
+    headerPosition: z.enum(HEADER_POSITIONS),
   })
   .partial();
 
 const design = z.object({ themeId: z.enum(THEME_IDS), overrides: tokens });
+
+const banner = z.object({
+  enabled: z.boolean(), title: short, text: long, label: short, url: link, image,
+  position: z.enum(['top', 'bottom']), tone: z.enum(['accent', 'neutral']),
+});
+
+const weight = z.number().min(1).max(8);
+const mega = z.object({
+  widths: z.tuple([weight, weight, weight, weight]),
+  asidePosition: z.enum(['right', 'left']),
+  asideWidth: z.number().min(160).max(420),
+  contentAlign: z.enum(['start', 'center']),
+  maxWidth: z.number().min(480).max(1600),
+  itemStyle: z.enum(MEGA_ITEM_STYLES),
+  featuredStyle: z.enum(FEATURED_STYLES),
+  imagePosition: z.enum(IMAGE_POSITIONS),
+  placement: z.record(id, z.number().int().min(1).max(4)),
+  banner,
+});
+
+const breakpoints = z
+  .object({ tablet: z.number().int().min(600).max(1800), mobile: z.number().int().min(320).max(1400) })
+  .refine((b) => b.mobile < b.tablet, 'the mobile breakpoint must be narrower than the tablet breakpoint');
 
 const layout = z.object({
   brand: short,
@@ -64,6 +111,9 @@ const layout = z.object({
   sidebarCollapsed: z.boolean(),
   mobileVariant: z.enum(MOBILE_VARIANTS),
   cta: z.object({ enabled: z.boolean(), title: short, text: long, label: short, url: link, image }),
+  iconPlacement: z.enum(ICON_PLACEMENTS),
+  breakpoints,
+  mega,
 });
 
 const variation = z.object({
@@ -93,7 +143,28 @@ const project = z.object({
 
 /** `migrations[n]` upgrades a version-n document to version n+1. Add one whenever SCHEMA_VERSION changes. */
 export type Migrations = Record<number, (doc: Record<string, unknown>) => Record<string, unknown>>;
-export const MIGRATIONS: Migrations = {};
+const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+
+/** V1.1 added icon placement, breakpoints and the mega menu builder settings to every layout. */
+function upgradeLayout(layout: unknown): unknown {
+  if (!isObject(layout)) return layout;
+  return {
+    iconPlacement: 'left',
+    breakpoints: defaultBreakpoints(),
+    ...layout,
+    mega: { ...defaultMega(), ...(isObject(layout.mega) ? layout.mega : {}) },
+  };
+}
+
+export const MIGRATIONS: Migrations = {
+  1: (doc) => ({
+    ...doc,
+    layout: upgradeLayout(doc.layout),
+    variations: Array.isArray(doc.variations)
+      ? doc.variations.map((v) => (isObject(v) ? { ...v, layout: upgradeLayout(v.layout) } : v))
+      : doc.variations,
+  }),
+};
 
 export function migrate(
   doc: Record<string, unknown>,
@@ -128,22 +199,51 @@ function assertTreeSize(tree: unknown) {
   }
 }
 
-export type ParseResult = { ok: true; project: Project } | { ok: false; error: string };
+export interface ParseSuccess {
+  ok: true;
+  project: Project;
+  /** Set when the file was made by an older version and upgraded on the way in. */
+  migratedFrom?: number;
+  warnings: string[];
+}
+export interface ParseFailure {
+  ok: false;
+  /** The first problem, for one-line messages. */
+  error: string;
+  /** Every problem found (capped), each with its location. */
+  errors: string[];
+}
+export type ParseResult = ParseSuccess | ParseFailure;
+
+const MAX_REPORTED = 25;
+const fail = (...errors: string[]): ParseFailure => ({ ok: false, error: errors[0], errors });
 
 export function parseProject(input: unknown): ParseResult {
   try {
-    if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('Not a Naviqo project.');
+    if (!input || typeof input !== 'object' || Array.isArray(input)) return fail('Not a Naviqo project.');
+    const version = (input as Record<string, unknown>).schemaVersion;
     const doc = migrate(input as Record<string, unknown>);
     assertTreeSize(doc.tree);
     const result = project.safeParse(doc);
     if (!result.success) {
-      const issue = result.error.issues[0];
-      throw new Error(`Invalid project: ${issue.path.join('.') || 'file'} — ${issue.message}`);
+      const errors = result.error.issues
+        .slice(0, MAX_REPORTED)
+        .map((issue) => `${issue.path.join('.') || 'file'} — ${issue.message}`);
+      const more = result.error.issues.length - errors.length;
+      return fail(...errors.map((e) => `Invalid project: ${e}`), ...(more > 0 ? [`…and ${more} more problems.`] : []));
     }
     const ids = flatten(result.data.tree).map((f) => f.item.id);
-    if (new Set(ids).size !== ids.length) throw new Error('Invalid project: duplicate item IDs.');
-    return { ok: true, project: result.data };
+    if (new Set(ids).size !== ids.length) return fail('Invalid project: duplicate item IDs.');
+    const warnings: string[] = [];
+    const migratedFrom = typeof version === 'number' && version < SCHEMA_VERSION ? version : undefined;
+    if (migratedFrom !== undefined) {
+      warnings.push(`Made with Naviqo schema ${migratedFrom}. It was upgraded to schema ${SCHEMA_VERSION}; the original file is untouched.`);
+    }
+    const known = new Set(ids);
+    const stale = Object.keys(result.data.layout.mega.placement).filter((key) => !known.has(key));
+    if (stale.length) warnings.push(`${stale.length} mega menu column placement(s) refer to items that no longer exist and will be ignored.`);
+    return { ok: true, project: result.data, migratedFrom, warnings };
   } catch (error) {
-    return { ok: false, error: error instanceof Error ? error.message : 'Could not read project.' };
+    return fail(error instanceof Error ? error.message : 'Could not read project.');
   }
 }

@@ -4,8 +4,10 @@ import { variationLimit } from '../config/entitlements';
 import { createItem, newId } from '../model/factory';
 import { LIMIT_MESSAGE, LIMITS } from '../model/schema';
 import { ancestorIds, duplicateItem, findEntry, flatten, indent, insertItem, maxDepth, moveDown, moveItem, moveUp, outdent, removeItem, updateItem } from '../model/tree';
-import type { Cta, DesignTokens, LayoutSettings, NavItem, Project, ThemeId, Variation, Viewport } from '../model/types';
-import { loadLibrary, saveProject, deleteProject as removeStored, setLastProject } from '../persistence/storage';
+import { resolveViewport } from '../model/responsive';
+import type { Banner, Breakpoints, Cta, DesignTokens, LayoutSettings, MegaSettings, NavItem, Project, ThemeId, Variation, Viewport } from '../model/types';
+import { applyPresetTo, findPreset } from '../theme/presets';
+import { addRestorePoint, loadLibrary, saveProject, deleteProject as removeStored, setLastProject } from '../persistence/storage';
 import type { Recommendation } from '../recommend/engine';
 
 export type EditorMode = 'form' | 'visual' | 'preview';
@@ -22,6 +24,8 @@ interface State {
   collapsed: ReadonlySet<string>;
   mode: EditorMode;
   viewport: Viewport;
+  /** A custom preview width in px. `null` means one of the three device presets. */
+  previewWidth: number | null;
   past: Project[];
   future: Project[];
   saveStatus: SaveStatus;
@@ -38,6 +42,7 @@ interface State {
   setAllCollapsed(collapsed: boolean): void;
   setMode(mode: EditorMode): void;
   setViewport(viewport: Viewport): void;
+  setPreviewWidth(width: number | null): void;
 
   addItem(parentId: string | null, index?: number): void;
   addSibling(id: string): void;
@@ -53,6 +58,17 @@ interface State {
   setToken<K extends keyof DesignTokens>(key: K, value: DesignTokens[K]): void;
   setLayout(patch: Partial<LayoutSettings>): void;
   setCta(patch: Partial<Cta>): void;
+  setMega(patch: Partial<MegaSettings>): void;
+  setBanner(patch: Partial<Banner>): void;
+  setColumnWidth(column: number, weight: number): void;
+  placeGroup(id: string, column: number | null): void;
+  setBreakpoints(patch: Partial<Breakpoints>): void;
+  setTokens(patch: Partial<DesignTokens>): void;
+  resetTokens(keys: (keyof DesignTokens)[]): void;
+  applyPreset(id: string): void;
+  saveVariationFromPreset(id: string): boolean;
+  /** Adds projects without opening them. With `replace`, a stored project with the same ID is replaced after a restore point is kept. */
+  addProjects(projects: Project[], options?: { replace?: boolean }): { added: number; replaced: number };
 
   saveVariation(name?: string): boolean;
   saveRecommendation(recommendation: Recommendation, label: string): boolean;
@@ -138,6 +154,7 @@ export const useStore = create<State>()((set, get) => {
     ...fresh,
     mode: 'form',
     viewport: 'desktop',
+    previewWidth: null,
     saveStatus: 'saved',
 
     init() {
@@ -147,7 +164,7 @@ export const useStore = create<State>()((set, get) => {
     },
     open(project) {
       lastKey = '';
-      set({ ...fresh, project, viewport: project.pattern === 'mobile' ? 'mobile' : 'desktop' });
+      set({ ...fresh, project, previewWidth: null, viewport: project.pattern === 'mobile' ? 'mobile' : 'desktop' });
       persist(project);
     },
     close() {
@@ -173,7 +190,12 @@ export const useStore = create<State>()((set, get) => {
       set({ collapsed: ids });
     },
     setMode: (mode) => set({ mode }),
-    setViewport: (viewport) => set({ viewport }),
+    setViewport: (viewport) => set({ viewport, previewWidth: null }),
+    setPreviewWidth(width) {
+      const project = get().project;
+      if (width === null || !project) return set({ previewWidth: null });
+      set({ previewWidth: width, viewport: resolveViewport(width, project.layout.breakpoints) });
+    },
 
     addItem(parentId, index) {
       const item = createItem();
@@ -230,6 +252,66 @@ export const useStore = create<State>()((set, get) => {
     setLayout: (patch) => restyle((p) => ({ ...p, layout: { ...p.layout, ...patch } }), `layout:${Object.keys(patch).join()}`),
     setCta: (patch) =>
       restyle((p) => ({ ...p, layout: { ...p.layout, cta: { ...p.layout.cta, ...patch } } }), `cta:${Object.keys(patch).join()}`),
+
+    setMega: (patch) => restyle((p) => ({ ...p, layout: { ...p.layout, mega: { ...p.layout.mega, ...patch } } }), `mega:${Object.keys(patch).join()}`),
+    setBanner: (patch) =>
+      restyle((p) => ({ ...p, layout: { ...p.layout, mega: { ...p.layout.mega, banner: { ...p.layout.mega.banner, ...patch } } } }), `banner:${Object.keys(patch).join()}`),
+    setColumnWidth: (column, weight) =>
+      restyle((p) => {
+        const widths = [...p.layout.mega.widths] as MegaSettings['widths'];
+        widths[column] = Math.min(8, Math.max(1, weight));
+        return { ...p, layout: { ...p.layout, mega: { ...p.layout.mega, widths } } };
+      }, `mega:width:${column}`),
+    placeGroup: (id, column) =>
+      restyle((p) => {
+        const placement = { ...p.layout.mega.placement };
+        if (column === null) delete placement[id];
+        else placement[id] = Math.min(4, Math.max(1, column));
+        return { ...p, layout: { ...p.layout, mega: { ...p.layout.mega, placement } } };
+      }),
+    setBreakpoints: (patch) =>
+      restyle((p) => {
+        const next = { ...p.layout.breakpoints, ...patch };
+        // Keep the two breakpoints in order so the layouts never overlap.
+        if (next.mobile >= next.tablet) {
+          if (patch.mobile !== undefined) next.tablet = next.mobile + 1;
+          else next.mobile = next.tablet - 1;
+        }
+        return { ...p, layout: { ...p.layout, breakpoints: next } };
+      }, 'breakpoints'),
+    setTokens: (patch) => restyle((p) => ({ ...p, design: { ...p.design, overrides: { ...p.design.overrides, ...patch } } })),
+    resetTokens: (keys) =>
+      restyle((p) => {
+        const overrides = { ...p.design.overrides };
+        keys.forEach((k) => delete overrides[k]);
+        return { ...p, design: { ...p.design, overrides } };
+      }),
+    applyPreset(id) {
+      const preset = findPreset(id);
+      if (!preset) return;
+      restyle((p) => ({ ...p, ...applyPresetTo(preset, p.layout) }));
+    },
+    saveVariationFromPreset(id) {
+      const preset = findPreset(id);
+      const p = get().project;
+      if (!preset || !p) return false;
+      return addVariation({ name: preset.name, source: 'manual', pattern: p.pattern, ...applyPresetTo(preset, p.layout) });
+    },
+    addProjects(incoming, { replace = false } = {}) {
+      let added = 0;
+      let replaced = 0;
+      for (const project of incoming) {
+        const existing = get().projects.find((p) => p.id === project.id);
+        if (existing && !replace) continue;
+        if (existing) {
+          addRestorePoint(existing, `Replaced by restore on ${new Date().toLocaleDateString()}`);
+          replaced++;
+        } else added++;
+        persist(project);
+        if (get().project?.id === project.id) set({ project });
+      }
+      return { added, replaced };
+    },
 
     saveVariation(name) {
       const p = get().project;

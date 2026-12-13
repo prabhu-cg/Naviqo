@@ -1,24 +1,24 @@
 import { ChevronDown } from 'lucide-react';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import type { NavItem } from '../model/types';
 import { containsId, ItemContent, NavLink, useMenuBar, useNav, type RendererProps } from './shared';
 
 /** The row shared by the horizontal and mega menu patterns. */
 export function TopBar({
-  tree, layout, className, renderPanel,
-}: RendererProps & { className: string; renderPanel: (item: NavItem, close: () => void) => ReactNode }) {
+  tree, layout, className, renderPanel, panelStyle,
+}: RendererProps & { className: string; panelStyle?: CSSProperties; renderPanel: (item: NavItem, close: () => void) => ReactNode }) {
   const menu = useMenuBar();
-  const { activeId } = useNav();
+  const { activeId, auditOpen } = useNav();
   const close = () => menu.setOpenId(null);
 
   return (
-    <header className={`nv-bar ${className}`}>
+    <header className={`nv-bar ${className}`} style={panelStyle}>
       <span className="nv-brand">{layout.brand}</span>
       <nav aria-label="Primary" className={`nv-primary align-${layout.alignment}`} ref={menu.ref} onKeyDown={menu.onKeyDown}>
         <ul className="nv-row">
           {tree.map((item) => {
             const hasChildren = item.children.length > 0;
-            const open = menu.openId === item.id && hasChildren;
+            const open = (auditOpen || menu.openId === item.id) && hasChildren;
             const panelId = `nv-panel-${item.id}`;
             const current = hasChildren && containsId(item, activeId) ? 'is-current' : '';
             const toggle = () => menu.setOpenId(open ? null : item.id);

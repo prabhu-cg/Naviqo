@@ -17,13 +17,15 @@ function describe(item: Clicked) {
 }
 
 /** A device-sized, scaled-to-fit canvas running the real renderer. */
-export function Stage({ project, viewport, label, height: HEIGHT = 620 }: {
+export function Stage({ project, viewport, label, height: HEIGHT = 620, width: customWidth }: {
   project: { pattern: Pattern; tree: NavItem[]; design: Project['design']; layout: LayoutSettings };
   viewport: Viewport;
   label: string;
   height?: number;
+  /** Overrides the preset width for the viewport, in pixels. */
+  width?: number;
 }) {
-  const width = VIEWPORT_WIDTHS[viewport];
+  const width = customWidth ?? VIEWPORT_WIDTHS[viewport];
   const frame = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
   const [clicked, setClicked] = useState<Clicked | null>(null);

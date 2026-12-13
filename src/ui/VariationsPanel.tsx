@@ -4,6 +4,7 @@ import { FEATURES, variationLimit, type Feature } from '../config/entitlements';
 import { PATTERN_LABELS, VIEWPORTS, type Project, type Viewport } from '../model/types';
 import { DEFAULT_PREFERENCES, recommend, type Preferences, type Recommendation } from '../recommend/engine';
 import { useStore } from '../state/store';
+import { PRESETS } from '../theme/presets';
 import { ConfirmDialog, Field, Modal } from './common';
 import { Stage } from './Stage';
 
@@ -51,7 +52,7 @@ function Compare({ candidates, onClose }: { candidates: Candidate[]; onClose(): 
 
 export function VariationsPanel() {
   const project = useStore((s) => s.project)!;
-  const { saveVariation, applyVariation, renameVariation, removeVariation, applyRecommendation, saveRecommendation } = useStore.getState();
+  const { saveVariation, saveVariationFromPreset, applyPreset, applyVariation, renameVariation, removeVariation, applyRecommendation, saveRecommendation } = useStore.getState();
   const [preferences, setPreferences] = useState<Preferences>(DEFAULT_PREFERENCES);
   const [generated, setGenerated] = useState(false);
   const [comparing, setComparing] = useState<'ideas' | 'saved' | null>(null);
@@ -76,6 +77,20 @@ export function VariationsPanel() {
 
   return (
     <div className="stack-gap">
+      <h3>Visual styles</h3>
+      <p className="muted small-text">One-click looks for the same menu. They change colour, type, spacing and layout, never your labels, hierarchy or URLs.</p>
+      <ul className="presets">
+        {PRESETS.map((preset) => (
+          <li key={preset.id}>
+            <div><strong>{preset.name}</strong><span className="muted small-text">{preset.summary}</span></div>
+            <div className="row wrap">
+              <button type="button" className="btn small" aria-label={`Apply ${preset.name} style`} onClick={() => applyPreset(preset.id)}>Apply</button>
+              <button type="button" className="btn small" aria-label={`Save as variation, ${preset.name} style`} disabled={full} onClick={() => saveVariationFromPreset(preset.id)}>Save as variation</button>
+            </div>
+          </li>
+        ))}
+      </ul>
+
       <h3>Saved variations ({project.variations.length} of {limit})</h3>
       <p className="muted small-text">A variation saves the pattern, theme and layout. Your menu items are shared and never changed.</p>
       <ul className="variations">

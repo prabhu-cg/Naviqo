@@ -53,8 +53,17 @@ export function safeHref(url: string, linkType: LinkType = 'custom'): string {
   return url.trim();
 }
 
-/** Images are limited to http(s) or relative paths. */
+/** Largest uploaded image kept in a project, as the length of its data URL. */
+export const MAX_DATA_IMAGE_CHARS = 400_000;
+
+/** Uploaded images are stored as raster data URLs. SVG is excluded because it can carry script. */
+const DATA_IMAGE = /^data:image\/(png|jpeg|webp|gif);base64,[a-z0-9+/]+={0,2}$/i;
+
+export const isDataImage = (url: string) => url.length <= MAX_DATA_IMAGE_CHARS && DATA_IMAGE.test(url.trim());
+
+/** Images are limited to http(s), relative paths, or an uploaded raster data URL. */
 export function isSafeImageUrl(url: string): boolean {
+  if (/^\s*data:/i.test(url)) return isDataImage(url);
   const scheme = schemeOf(url);
   return scheme === null || scheme === 'http' || scheme === 'https';
 }

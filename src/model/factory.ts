@@ -1,4 +1,4 @@
-import { SCHEMA_VERSION, type LayoutSettings, type NavItem, type Pattern, type Project, type ThemeId } from './types';
+import { SCHEMA_VERSION, type Banner, type Breakpoints, type LayoutSettings, type MegaSettings, type NavItem, type Pattern, type Project, type ThemeId } from './types';
 
 export function newId(prefix = 'id'): string {
   const random =
@@ -27,6 +27,25 @@ export function createItem(partial: Partial<Omit<NavItem, 'id'>> = {}): NavItem 
   };
 }
 
+export const defaultBanner = (): Banner => ({
+  enabled: false, title: '', text: '', label: '', url: '', image: '', position: 'bottom', tone: 'neutral',
+});
+
+export const defaultMega = (): MegaSettings => ({
+  widths: [1, 1, 1, 1],
+  asidePosition: 'right',
+  asideWidth: 230,
+  contentAlign: 'start',
+  maxWidth: 640,
+  itemStyle: 'list',
+  featuredStyle: 'list',
+  imagePosition: 'top',
+  placement: {},
+  banner: defaultBanner(),
+});
+
+export const defaultBreakpoints = (): Breakpoints => ({ tablet: 1024, mobile: 640 });
+
 export function defaultLayout(): LayoutSettings {
   return {
     brand: 'Your brand',
@@ -38,6 +57,9 @@ export function defaultLayout(): LayoutSettings {
     sidebarCollapsed: false,
     mobileVariant: 'drawer',
     cta: { enabled: false, title: '', text: '', label: '', url: '', image: '' },
+    iconPlacement: 'left',
+    breakpoints: defaultBreakpoints(),
+    mega: defaultMega(),
   };
 }
 

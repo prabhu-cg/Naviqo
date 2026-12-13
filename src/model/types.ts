@@ -1,5 +1,7 @@
 /** Versioned JSON model shared by every editor, renderer and persistence layer. */
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
+/** Application version written into exported files. */
+export const APP_VERSION = '1.1.0';
 
 export const PATTERNS = ['horizontal', 'mega', 'sidebar', 'mobile'] as const;
 export type Pattern = (typeof PATTERNS)[number];
@@ -51,7 +53,7 @@ export type ThemeId = (typeof THEME_IDS)[number];
 export const FONTS = ['inter', 'manrope', 'serif', 'system'] as const;
 export type FontChoice = (typeof FONTS)[number];
 
-export const SHADOWS = ['none', 'soft', 'strong'] as const;
+export const SHADOWS = ['none', 'soft', 'strong', 'custom'] as const;
 export type ShadowChoice = (typeof SHADOWS)[number];
 
 export interface DesignTokens {
@@ -67,7 +69,37 @@ export interface DesignTokens {
   radius: number;
   borderWidth: number;
   shadow: ShadowChoice;
+  // V1.1. Colours set to '' mean "work it out from the accent".
+  letterSpacing: number;
+  lineHeight: number;
+  itemGap: number;
+  panelPadding: number;
+  shadowY: number;
+  shadowBlur: number;
+  shadowOpacity: number;
+  hoverBackground: string;
+  hoverText: string;
+  focusColor: string;
+  focusWidth: number;
+  focusOffset: number;
+  focusStyle: FocusStyle;
+  activeColor: string;
+  activeBackground: string;
+  activeIndicator: ActiveIndicator;
+  transitionMs: number;
+  easing: Easing;
+  headerHeight: number;
+  headerPosition: HeaderPosition;
 }
+
+export const FOCUS_STYLES = ['ring', 'underline', 'none'] as const;
+export type FocusStyle = (typeof FOCUS_STYLES)[number];
+export const ACTIVE_INDICATORS = ['underline', 'pill', 'tint', 'none'] as const;
+export type ActiveIndicator = (typeof ACTIVE_INDICATORS)[number];
+export const EASINGS = ['ease-out', 'ease-in-out', 'linear', 'spring'] as const;
+export type Easing = (typeof EASINGS)[number];
+export const HEADER_POSITIONS = ['static', 'sticky', 'floating'] as const;
+export type HeaderPosition = (typeof HEADER_POSITIONS)[number];
 
 export interface DesignSettings {
   themeId: ThemeId;
@@ -84,6 +116,49 @@ export interface Cta {
   image: string;
 }
 
+export const ICON_PLACEMENTS = ['left', 'top', 'right'] as const;
+export type IconPlacement = (typeof ICON_PLACEMENTS)[number];
+export const MEGA_ITEM_STYLES = ['list', 'rich'] as const;
+export type MegaItemStyle = (typeof MEGA_ITEM_STYLES)[number];
+export const FEATURED_STYLES = ['list', 'cards'] as const;
+export type FeaturedStyle = (typeof FEATURED_STYLES)[number];
+export const IMAGE_POSITIONS = ['top', 'left', 'right', 'cover'] as const;
+export type ImagePosition = (typeof IMAGE_POSITIONS)[number];
+
+export interface Banner {
+  enabled: boolean;
+  title: string;
+  text: string;
+  label: string;
+  url: string;
+  image: string;
+  position: 'top' | 'bottom';
+  tone: 'accent' | 'neutral';
+}
+
+export interface MegaSettings {
+  /** Relative weight of each of up to four columns. */
+  widths: [number, number, number, number];
+  asidePosition: 'right' | 'left';
+  asideWidth: number;
+  contentAlign: 'start' | 'center';
+  /** Panel width in pixels when `megaWidth` is `content`. */
+  maxWidth: number;
+  itemStyle: MegaItemStyle;
+  featuredStyle: FeaturedStyle;
+  imagePosition: ImagePosition;
+  /** Group ID → column (1-4). Unlisted groups are placed automatically. */
+  placement: Record<string, number>;
+  banner: Banner;
+}
+
+export interface Breakpoints {
+  /** Widths at or below this show the tablet layout. */
+  tablet: number;
+  /** Widths at or below this show the mobile layout. */
+  mobile: number;
+}
+
 export interface LayoutSettings {
   brand: string;
   alignment: 'start' | 'center' | 'end';
@@ -95,6 +170,9 @@ export interface LayoutSettings {
   sidebarCollapsed: boolean;
   mobileVariant: MobileVariant;
   cta: Cta;
+  iconPlacement: IconPlacement;
+  breakpoints: Breakpoints;
+  mega: MegaSettings;
 }
 
 /** A saved design option. Holds presentation only — never navigation content. */

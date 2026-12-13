@@ -1,12 +1,13 @@
-import { Download, FileUp, FolderOpen, Globe, LayoutTemplate, Plus, Trash2 } from 'lucide-react';
+import { Archive, Download, FileUp, FolderOpen, Globe, LayoutTemplate, Plus, Trash2 } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { projectFromTemplate, TEMPLATES } from '../model/templates';
 import { countDescendants } from '../model/tree';
 import { PATTERN_LABELS, PATTERNS, type NavItem, type Pattern, type Project } from '../model/types';
-import { downloadProject, importProject, MAX_IMPORT_BYTES } from '../persistence/transfer';
+import { downloadBackup, downloadProject } from '../persistence/transfer';
 import { useStore } from '../state/store';
 import { ConfirmDialog, Field } from './common';
 import { Drawer } from './Drawer';
+import { ImportDrawer } from './ImportDrawer';
 import { Menu } from './Menu';
 import { ThemeToggle } from './theme';
 
@@ -83,47 +84,6 @@ function CreateDrawer({ initial, onClose }: { initial: string; onClose(): void }
   );
 }
 
-/** Imports are validated and summarised before anything is added. */
-function ImportDrawer({ onClose }: { onClose(): void }) {
-  const open = useStore((s) => s.open);
-  const [error, setError] = useState('');
-  const [found, setFound] = useState<Project | null>(null);
-
-  async function onFile(file: File | undefined) {
-    if (!file) return;
-    setError('');
-    setFound(null);
-    if (file.size > MAX_IMPORT_BYTES) return setError('That file is too large (limit 2 MB).');
-    const result = importProject(await file.text());
-    if (result.ok) setFound(result.project);
-    else setError(result.error);
-  }
-
-  return (
-    <Drawer title="Import project" onClose={onClose} footer={
-      <>
-        <button type="button" className="btn" onClick={onClose}>Cancel</button>
-        <button type="button" className="btn primary" disabled={!found} onClick={() => found && open(found)}>Add project</button>
-      </>
-    }>
-      <div className="stack-gap">
-        <Field label="Naviqo JSON file" hint={<p className="hint">It is added as a new project. Nothing is overwritten.</p>}>
-          {(id) => <input id={id} type="file" accept=".json,application/json" data-testid="import-input" data-autofocus
-            onChange={(e) => void onFile(e.target.files?.[0])} />}
-        </Field>
-        {error && <p className="notice error" role="alert">Import failed. {error}</p>}
-        {found && (
-          <dl className="summary">
-            <dt>Name</dt><dd>{found.name}</dd>
-            <dt>Pattern</dt><dd>{PATTERN_LABELS[found.pattern]}</dd>
-            <dt>Contents</dt><dd>{plural(itemCount(found.tree))}, {found.variations.length} saved variations</dd>
-          </dl>
-        )}
-      </div>
-    </Drawer>
-  );
-}
-
 export function Dashboard() {
   const projects = useStore((s) => s.projects);
   const { open, removeProject } = useStore.getState();
@@ -159,6 +119,7 @@ export function Dashboard() {
           <header className="page-head">
             <h1 id="projects">Projects</h1>
             <div className="row wrap">
+              <button type="button" className="btn" disabled={projects.length === 0} onClick={() => downloadBackup(projects)}><Archive size={16} aria-hidden /> Back up all</button>
               <button type="button" className="btn" onClick={() => setImporting(true)}><FileUp size={16} aria-hidden /> Import JSON</button>
               <button type="button" className="btn primary" onClick={() => setCreating('blank')}><Plus size={16} aria-hidden /> New project</button>
             </div>

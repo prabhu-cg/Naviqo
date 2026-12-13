@@ -11,6 +11,8 @@ export interface RendererProps {
 
 interface NavContextValue {
   activeId: string | null;
+  /** Renders every mega/dropdown panel open. Used only by the accessibility audit. */
+  auditOpen?: boolean;
   /** Called instead of navigating: previews never leave the application. */
   onNavigate(item: Pick<NavItem, 'id' | 'label' | 'url' | 'linkType' | 'target'>): void;
 }
@@ -77,7 +79,8 @@ export function NavLink({
       onAuxClick={(event) => event.preventDefault()}
     >
       {content}
-      {placeholder && <span className="nv-sr"> (placeholder link)</span>}
+      {placeholder && <>{' '}<span className="nv-sr">(placeholder link)</span></>}
+      {blank && <>{' '}<span className="nv-sr">(opens in a new tab)</span></>}
     </a>
   );
 }

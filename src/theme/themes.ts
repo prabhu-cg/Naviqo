@@ -1,7 +1,19 @@
 import type { CSSProperties } from 'react';
 import type { DesignSettings, DesignTokens, FontChoice, ShadowChoice, ThemeId } from '../model/types';
 
-export const THEMES: Record<ThemeId, { name: string; tokens: DesignTokens }> = {
+/** Values for the V1.1 tokens. Themes override only what they need. */
+const EXTRA: Omit<DesignTokens, keyof V10Tokens> = {
+  letterSpacing: 0, lineHeight: 1.4, itemGap: 4, panelPadding: 18,
+  shadowY: 8, shadowBlur: 24, shadowOpacity: 14,
+  hoverBackground: '', hoverText: '',
+  focusColor: '', focusWidth: 3, focusOffset: 1, focusStyle: 'ring',
+  activeColor: '', activeBackground: '', activeIndicator: 'underline',
+  transitionMs: 150, easing: 'ease-out',
+  headerHeight: 64, headerPosition: 'static',
+};
+type V10Tokens = Pick<DesignTokens, 'background' | 'text' | 'accent' | 'panelBackground' | 'borderColor' | 'font' | 'fontSize' | 'fontWeight' | 'spacing' | 'radius' | 'borderWidth' | 'shadow'>;
+
+const V10_THEMES: Record<ThemeId, { name: string; tokens: V10Tokens }> = {
   minimal: {
     name: 'Minimal',
     tokens: { background: '#ffffff', text: '#222222', accent: '#292929', panelBackground: '#ffffff', borderColor: '#e6e6e6', font: 'inter', fontSize: 15, fontWeight: 500, spacing: 12, radius: 6, borderWidth: 1, shadow: 'soft' },
@@ -28,6 +40,10 @@ export const THEMES: Record<ThemeId, { name: string; tokens: DesignTokens }> = {
   },
 };
 
+export const THEMES = Object.fromEntries(
+  Object.entries(V10_THEMES).map(([id, theme]) => [id, { name: theme.name, tokens: { ...EXTRA, ...theme.tokens } }]),
+) as Record<ThemeId, { name: string; tokens: DesignTokens }>;
+
 export const FONT_STACKS: Record<FontChoice, string> = {
   inter: "'Inter Variable', system-ui, sans-serif",
   manrope: "'Manrope Variable', system-ui, sans-serif",
@@ -41,7 +57,18 @@ const SHADOW_VALUES: Record<ShadowChoice, string> = {
   none: 'none',
   soft: '0 6px 20px rgba(0,0,0,.10)',
   strong: '0 18px 48px rgba(0,0,0,.20)',
+  custom: '',
 };
+
+const EASING_VALUES: Record<DesignTokens['easing'], string> = {
+  'ease-out': 'cubic-bezier(0.2, 0, 0, 1)',
+  'ease-in-out': 'cubic-bezier(0.65, 0, 0.35, 1)',
+  linear: 'linear',
+  spring: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+};
+
+export const shadowValue = (t: DesignTokens) =>
+  t.shadow === 'custom' ? `0 ${t.shadowY}px ${t.shadowBlur}px rgba(0,0,0,${(t.shadowOpacity / 100).toFixed(2)})` : SHADOW_VALUES[t.shadow];
 
 export const resolveTokens = (design: DesignSettings): DesignTokens => ({ ...THEMES[design.themeId].tokens, ...design.overrides });
 
@@ -63,11 +90,20 @@ export const readableOn = (hex: string) => (contrastRatio(hex, '#ffffff') >= con
 
 export function tokenStyle(design: DesignSettings): CSSProperties {
   const t = resolveTokens(design);
+  const accent = t.accent;
+  const focus = t.focusColor || accent;
+  const activeColour = t.activeColor || accent;
+  const indicator = {
+    underline: { shadow: `inset 0 -2px 0 ${activeColour}`, bg: 'transparent' },
+    pill: { shadow: 'none', bg: t.activeBackground || `color-mix(in srgb, ${activeColour} 16%, transparent)` },
+    tint: { shadow: 'none', bg: t.activeBackground || `color-mix(in srgb, ${activeColour} 9%, transparent)` },
+    none: { shadow: 'none', bg: 'transparent' },
+  }[t.activeIndicator];
   return {
     '--nv-bg': t.background,
     '--nv-text': t.text,
-    '--nv-accent': t.accent,
-    '--nv-on-accent': readableOn(t.accent),
+    '--nv-accent': accent,
+    '--nv-on-accent': readableOn(accent),
     '--nv-panel': t.panelBackground,
     '--nv-border': t.borderColor,
     '--nv-border-width': `${t.borderWidth}px`,
@@ -76,6 +112,25 @@ export function tokenStyle(design: DesignSettings): CSSProperties {
     '--nv-weight': t.fontWeight,
     '--nv-space': `${t.spacing}px`,
     '--nv-radius': `${t.radius}px`,
-    '--nv-shadow': SHADOW_VALUES[t.shadow],
+    '--nv-shadow': shadowValue(t),
+    '--nv-tracking': `${t.letterSpacing}em`,
+    '--nv-leading': t.lineHeight,
+    '--nv-gap': `${t.itemGap}px`,
+    '--nv-pad': `${t.panelPadding}px`,
+    '--nv-hover-bg': t.hoverBackground || `color-mix(in srgb, ${accent} 12%, transparent)`,
+    '--nv-hover-text': t.hoverText || 'inherit',
+    '--nv-focus-outline': t.focusStyle === 'ring' ? `${t.focusWidth}px solid ${focus}` : 'none',
+    '--nv-focus-shadow': t.focusStyle === 'underline' ? `inset 0 -${t.focusWidth}px 0 ${focus}` : 'none',
+    '--nv-focus-offset': `${t.focusOffset}px`,
+    '--nv-active': activeColour,
+    '--nv-active-bg': indicator.bg,
+    '--nv-active-shadow': indicator.shadow,
+    '--nv-ms': `${t.transitionMs}ms`,
+    '--nv-ease': EASING_VALUES[t.easing],
+    '--nv-header-h': `${t.headerHeight}px`,
+    '--nv-bar-position': t.headerPosition === 'static' ? 'static' : 'sticky',
+    '--nv-bar-margin': t.headerPosition === 'floating' ? '10px 12px 0' : '0',
+    '--nv-bar-radius': t.headerPosition === 'floating' ? 'var(--nv-radius)' : '0',
+    '--nv-bar-shadow': t.headerPosition === 'floating' ? 'var(--nv-shadow)' : 'none',
   } as CSSProperties;
 }

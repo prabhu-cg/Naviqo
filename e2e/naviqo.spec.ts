@@ -46,7 +46,9 @@ test('build, persist, export and re-import a project', async ({ page }) => {
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export JSON' }).click();
   const file = await (await download).path();
-  expect(JSON.parse(readFileSync(file, 'utf8')).schemaVersion).toBe(1);
+  const exported = JSON.parse(readFileSync(file, 'utf8'));
+  expect(exported).toMatchObject({ format: 'naviqo.project', schemaVersion: 2, app: '1.1.0' });
+  expect(exported.project.schemaVersion).toBe(2);
 
   await page.getByRole('button', { name: 'Projects' }).click();
   await page.getByRole('button', { name: 'Import JSON' }).click();

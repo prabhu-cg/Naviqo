@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import type { LinkType } from '../model/types';
-import { checkUrl, hasSafeScheme } from '../model/url';
+import { checkUrl, hasSafeScheme, isDataImage } from '../model/url';
 
 export function Field({ label, hint, children }: { label: string; hint?: ReactNode; children: (id: string) => ReactNode }) {
   const id = useId();
@@ -68,10 +68,20 @@ export function Modal({ label, role = 'dialog', onClose, children, wide, drawer 
   label: string; role?: 'dialog' | 'alertdialog'; onClose(): void; children: ReactNode; wide?: boolean; drawer?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
     ref.current?.querySelector<HTMLElement>('[data-autofocus]')?.focus();
-    return () => opener?.focus?.();
+    // If focus is lost (for example the focused control was replaced), Escape should still close the dialog.
+    const onDocumentKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && (document.activeElement === document.body || document.activeElement === null)) onCloseRef.current();
+    };
+    document.addEventListener('keydown', onDocumentKey);
+    return () => {
+      document.removeEventListener('keydown', onDocumentKey);
+      opener?.focus?.();
+    };
   }, []);
   return (
     <div className={`modal-backdrop ${drawer ? 'for-drawer' : ''}`} onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
@@ -115,3 +125,46 @@ export function ConfirmDialog({ title, body, confirmLabel, onConfirm, onCancel }
     </Modal>
   );
 }
+
+/** A labelled slider with a live value. `unit` is appended to the value shown. */
+export function Range({ label, value, min, max, step = 1, unit = '', onChange }: {
+  label: string; value: number; min: number; max: number; step?: number; unit?: string; onChange(value: number): void;
+}) {
+  return (
+    <Field label={`${label}: ${Number.isInteger(step) ? value : value.toFixed(2)}${unit}`}>
+      {(f) => <input id={f} type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} />}
+    </Field>
+  );
+}
+
+/** A colour that may be left on "auto" (an empty string), in which case it follows the accent. */
+export function ColourField({ label, value, fallback, onChange, auto = false }: {
+  label: string; value: string; fallback: string; onChange(value: string): void; auto?: boolean;
+}) {
+  return (
+    <Field label={label}>
+      {(f) => (
+        <div className="colour-row">
+          <input id={f} type="color" value={value || fallback} onChange={(e) => onChange(e.target.value)} />
+          {auto && (
+            <button type="button" className="btn small" disabled={!value} onClick={() => onChange('')} aria-label={`Set ${label.toLowerCase()} to automatic`}>
+              {value ? 'Auto' : 'Auto'}
+            </button>
+          )}
+        </div>
+      )}
+    </Field>
+  );
+}
+
+/** A collapsible group of controls. Open state is local; every control inside is reachable by keyboard. */
+export function Section({ title, defaultOpen = false, children }: { title: string; defaultOpen?: boolean; children: ReactNode }) {
+  return (
+    <details className="section" open={defaultOpen || undefined}>
+      <summary>{title}</summary>
+      <div className="stack-gap">{children}</div>
+    </details>
+  );
+}
+
+export const isUploaded = isDataImage;

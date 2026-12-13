@@ -15,5 +15,9 @@ export const effectivePattern = (pattern: Pattern, viewport: Viewport): Pattern 
 export function NavRenderer({ pattern, tree, layout, viewport }: { pattern: Pattern; tree: NavItem[]; layout: LayoutSettings; viewport: Viewport }) {
   const visible = useMemo(() => visibleTree(tree, viewport), [tree, viewport]);
   const Renderer = RENDERERS[effectivePattern(pattern, viewport)];
-  return <Renderer tree={visible} layout={layout} viewport={viewport} />;
+  return (
+    <div className="nv-scope" data-icons={layout.iconPlacement}>
+      <Renderer tree={visible} layout={layout} viewport={viewport} />
+    </div>
+  );
 }

@@ -35,6 +35,12 @@ Layout follows the sibling product Ordo: centred two-tone hero, laptop (handset 
 
 Motion is about organisation. The signature is the organiser: scrolling the four steps sorts the same pages from a pile into a hierarchy, a mega menu and a phone menu. Around it, content rises as it arrives, menus open in the pattern diagrams and the routes draw themselves. Content is visible by default and all of it is off under reduced motion.
 
+## V1.1 patterns
+- The properties panel has five tabs (Item, Design, Mega, Ideas, Checks). Long panels use ruled, collapsible sections, not nested cards.
+- The mega menu builder is a wide dialog: columns are dashed lanes on the desk tint, groups are paper cards. Every drag has arrow buttons, and focus returns to the control used after a move.
+- The icon picker is a dialog with a search field and a grid; the current icon is pressed.
+- Import, backup and restore use the right-hand drawer with a ruled report; failures list every problem with its location.
+
 ## Rules
 Tokens only in app components. No side-stripe borders, gradient text or decorative glass.
 

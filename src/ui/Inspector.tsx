@@ -4,9 +4,10 @@ import { useStore } from '../state/store';
 import { ChecksPanel } from './ChecksPanel';
 import { DesignPanel } from './DesignPanel';
 import { ItemPanel } from './ItemPanel';
+import { MegaPanel } from './MegaPanel';
 import { VariationsPanel } from './VariationsPanel';
 
-const TABS = ['Item', 'Design', 'Ideas', 'Checks'] as const;
+const TABS = ['Item', 'Design', 'Mega', 'Ideas', 'Checks'] as const;
 type Tab = (typeof TABS)[number];
 
 export function Inspector() {
@@ -35,6 +36,7 @@ export function Inspector() {
       <div id="tabpanel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="tabpanel">
         {tab === 'Item' && <ItemPanel />}
         {tab === 'Design' && <DesignPanel />}
+        {tab === 'Mega' && <MegaPanel />}
         {tab === 'Ideas' && <VariationsPanel />}
         {tab === 'Checks' && <ChecksPanel onOpenItem={() => setTab('Item')} />}
       </div>
