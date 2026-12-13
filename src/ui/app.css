@@ -211,8 +211,8 @@ summary { cursor: pointer; font-weight: 500; }
 .section { border-top: 1px solid var(--border); padding: 4px 0 0; }
 .section > summary { display: flex; align-items: center; min-height: 40px; cursor: pointer; font-weight: 600; list-style: none; border-radius: var(--radius-input); }
 .section > summary::-webkit-details-marker { display: none; }
-.section > summary::after { content: ''; margin-left: auto; width: 8px; height: 8px; border-right: 2px solid var(--muted-foreground); border-bottom: 2px solid var(--muted-foreground); rotate: 45deg; transition: rotate var(--duration-out) var(--ease); }
-.section[open] > summary::after { rotate: 225deg; }
+.section > summary > svg { margin-left: auto; color: var(--muted-foreground); transition: rotate var(--duration-out) var(--ease); }
+.section[open] > summary > svg { rotate: 180deg; }
 .section > summary:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .section > .stack-gap { padding: 4px 0 16px; }
 h4 { margin: 8px 0 0; font-size: 12px; font-weight: 600; letter-spacing: 0; color: var(--muted-foreground); }

@@ -1,3 +1,4 @@
+import { ChevronDown } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import type { LinkType } from '../model/types';
 import { checkUrl, hasSafeScheme, isDataImage } from '../model/url';
@@ -161,7 +162,7 @@ export function ColourField({ label, value, fallback, onChange, auto = false }: 
 export function Section({ title, defaultOpen = false, children }: { title: string; defaultOpen?: boolean; children: ReactNode }) {
   return (
     <details className="section" open={defaultOpen || undefined}>
-      <summary>{title}</summary>
+      <summary>{title}<ChevronDown size={16} aria-hidden /></summary>
       <div className="stack-gap">{children}</div>
     </details>
   );
