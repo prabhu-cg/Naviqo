@@ -8,8 +8,8 @@
     "height": 900
   },
   "workspace-phone": {
-    "width": 390,
-    "height": 700
+    "width": 375,
+    "height": 620
   },
   "form-editor": {
     "width": 760,
@@ -21,10 +21,30 @@
   },
   "compare": {
     "width": 1300,
-    "height": 440
+    "height": 446
   },
   "checks": {
     "width": 520,
     "height": 640
+  },
+  "health": {
+    "width": 520,
+    "height": 690
+  },
+  "history": {
+    "width": 520,
+    "height": 700
+  },
+  "export": {
+    "width": 1300,
+    "height": 674
+  },
+  "templates": {
+    "width": 460,
+    "height": 900
+  },
+  "builder": {
+    "width": 1300,
+    "height": 601
   }
 }

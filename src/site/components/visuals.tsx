@@ -7,14 +7,19 @@ import { demoProject } from '../demo';
 
 /** Real screenshots of the application. Files and sizes are produced by `npm run capture`. */
 export const SHOTS = {
-  workspace: 'The Naviqo workspace: a layers panel listing a navigation hierarchy, an open mega menu in the desktop preview, and a panel of rule-based pattern suggestions.',
+  workspace: 'The Naviqo workspace: a layers panel listing a navigation hierarchy, the form editor above a live preview with an open mega menu, and a properties panel with rule-based pattern suggestions.',
   'form-editor': 'The form editor, with name, destination, address and description fields for nested menu items.',
   'visual-editor': 'The visual editor, showing each primary item as a column of draggable nested items.',
   compare: 'Three suggested patterns previewed side by side, each with a button to choose it.',
   checks: 'The checks panel listing a missing label, a duplicate label and placeholder links.',
+  health: 'The Health tab: a score out of 100 with the rules that cost the most points, each with what was found and how to fix it.',
+  history: 'The Project tab: a saved version, and a comparison in words showing that one item was renamed.',
+  export: 'The Export code dialog with React components selected: a list of generated files, a checked-and-ready message and a preview of Navigation.tsx.',
+  templates: 'The New project panel listing starting templates, including four industry templates marked Pro preview.',
+  builder: 'The mega menu builder: groups placed in draggable columns with width sliders, plus featured links.',
 };
 
-/** The real app in a laptop drawn with CSS; phones get the app's phone layout in a handset. */
+/** The real app in a laptop drawn with CSS. On small screens, the app's live preview set to Mobile with its menu open. */
 export function Device() {
   const alt = SHOTS.workspace;
   const phone = sizes['workspace-phone'];

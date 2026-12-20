@@ -5,14 +5,16 @@ import { StepSketch } from '../components/sketches';
 import { templateUrl } from '../content/site';
 
 const STAGES: { title: string; body: string; shot?: keyof typeof SHOTS }[] = [
-  { title: 'Create a project', body: 'Name it, choose a pattern, and start blank or from an example. There is nothing to sign up for.' },
-  { title: 'Build the hierarchy', body: 'Add items in the form editor or drag them in the visual editor. Set each destination and add descriptions where they help.', shot: 'form-editor' },
+  { title: 'Create a project', body: 'Name it, choose a pattern, and start blank, from an example, or from a template you saved yourself. There is nothing to sign up for.', shot: 'templates' },
+  { title: 'Build the hierarchy', body: 'Add items in the form editor or drag them in the visual editor. Right-click an item in the layers panel for its actions. Set each destination and add descriptions where they help.', shot: 'form-editor' },
   { title: 'Choose a navigation pattern', body: 'Switch between horizontal, mega menu, sidebar and mobile. Your content stays the same.', shot: 'visual-editor' },
   { title: 'Generate alternatives', body: 'Say where your visitors are and what matters most. The rules suggest up to three patterns and explain why.', shot: 'workspace' },
   { title: 'Compare variations', body: 'See suggestions or saved designs side by side and pick one.', shot: 'compare' },
-  { title: 'Customise the design', body: 'Start from a theme, then adjust colours, type and spacing.' },
-  { title: 'Test responsive interactions', body: 'Switch between desktop, tablet and mobile and use the menus with a mouse or keyboard.' },
-  { title: 'Save and export your project data', body: 'Work is saved in your browser as you go. Export JSON to keep a copy. Naviqo does not export website code yet.', shot: 'checks' },
+  { title: 'Customise the design', body: 'Start from a theme, then adjust colours, type and spacing. For a mega menu, arrange its columns by moving groups between them.', shot: 'builder' },
+  { title: 'Test responsive interactions', body: 'Switch between desktop, tablet and mobile in the live preview and use the menus with a mouse or keyboard. The preview stays open while you edit, so changes show at once.' },
+  { title: 'Check accessibility and health', body: 'The audit explains each problem and how to fix it. The Health tab scores the structure against named rules and ranks what costs the most points.', shot: 'checks' },
+  { title: 'Save versions and compare', body: 'Work is saved in your browser as you go. Save named versions, compare one with the current project in words, and restore it if you change your mind.', shot: 'history' },
+  { title: 'Export it', body: 'Export JSON to keep a backup. Export code to get HTML, CSS and JavaScript, or React components with TypeScript, checked and ready as a ZIP.', shot: 'export' },
 ];
 
 export function HowItWorks() {

@@ -123,7 +123,23 @@ export function Home() {
         <Shot name="compare" caption="In the app, suggested patterns can be previewed side by side." />
       </Band>
 
-      <Band labelledBy="responsive-h">
+      <Band labelledBy="code-h">
+        <SectionHead id="code-h" title="Take the design all the way to the page.">
+          <p>When the navigation is right, export it. You get plain HTML, CSS and JavaScript, or typed React components, with the menus, keyboard support and responsive switching already working.</p>
+        </SectionHead>
+        <div className="insights">
+          <Shot name="export" caption="Code export, with the generated files checked before download." />
+          <div className="stack ticks" data-reveal>
+            <h3>Code export <Tag status="preview">Pro preview</Tag></h3>
+            <Bullets check items={['HTML, CSS and JavaScript, React with TypeScript, or JSON', 'Dropdowns, mega menu, sidebar, phone drawer and accordion', 'Keyboard access, focus handling and reduced motion', 'Your saved design, wide screens and phones, or just one', 'Checked for errors before the ZIP is offered']} />
+            <h3>Templates, tokens and history <Tag status="preview">Pro preview</Tag></h3>
+            <Bullets items={['Industry templates, and your own saved ones', 'Design tokens as a file, apart from your content', 'Named versions you can compare and restore']} />
+            <MoreLink to="/features/">See every feature</MoreLink>
+          </div>
+        </div>
+      </Band>
+
+      <Band tone="desk" labelledBy="responsive-h">
         <SectionHead id="responsive-h" title="See how your navigation works on every screen.">
           <p>A navigation design should work beyond the desktop canvas. Open the menus in each size below.</p>
         </SectionHead>
@@ -164,7 +180,7 @@ export function Home() {
 
       <Band tone="desk" labelledBy="plans-h">
         <SectionHead id="plans-h" title="Start free. Go further when you're ready.">
-          <p>The core of Naviqo is free. Pro and AI credits are planned, optional additions.</p>
+          <p>The core of Naviqo is free. Pro is in preview and AI credits are planned, optional additions.</p>
         </SectionHead>
         <Plans />
       </Band>

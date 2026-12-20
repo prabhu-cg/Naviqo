@@ -359,3 +359,6 @@ h4 { margin: 8px 0 0; font-size: 12px; font-weight: 600; letter-spacing: 0; colo
 .gate-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 8px; }
 .gate-address { max-width: 100%; margin-top: 4px; padding: 6px 12px; font-size: 13px; color: var(--muted-foreground); background: var(--background); border: 1px solid var(--border); border-radius: var(--radius-pill); overflow-wrap: anywhere; user-select: all; }
 .gate-note { max-width: 38ch; font-size: 13px; line-height: 1.5; color: var(--muted-foreground); text-wrap: pretty; }
+
+.versions .diff li { padding: 0; border: 0; border-radius: 0; flex-direction: column; gap: 2px; }
+.versions .diff ul { margin: 2px 0 6px; }

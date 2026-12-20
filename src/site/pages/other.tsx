@@ -9,7 +9,7 @@ export function Pricing() {
     <>
       <Band tone="desk" labelledBy="price-h">
         <SectionHead level={1} id="price-h" title="Free today. Clear about what comes later.">
-          <p>Everything you need to build and preview navigation is free. Pro is planned and its price is not set. AI help, when it arrives, is a separate usage-based add-on.</p>
+          <p>Everything you need to build and preview navigation is free. Pro cannot be bought yet and its price is not set; while it is in preview, its browser-based features, such as code export, templates, version history and detailed health reports, are open to everyone. AI help, when it arrives, is a separate usage-based add-on.</p>
         </SectionHead>
         <h2 className="sr">Plans</h2>
         <Plans detailed />

@@ -49,25 +49,31 @@ async function suggest(page) {
   await page.getByRole('button', { name: 'Suggest patterns' }).click();
 }
 
+/** Give the live preview more room by shrinking the editor above it. */
+async function roomForPreview(page, presses = 10) {
+  const divider = page.getByRole('separator', { name: 'Resize editor' });
+  await divider.focus();
+  for (let i = 0; i < presses; i++) await divider.press('ArrowUp');
+}
+
+const preview = (page) => page.getByRole('region', { name: 'Navigation preview' });
+
 // Workspace: hierarchy, open mega menu, suggestions.
 let page = await open(1440, 900);
-await page.getByRole('button', { name: 'Preview only' }).click();
+await roomForPreview(page);
 await suggest(page);
-await page.getByRole('region', { name: 'Navigation preview' }).getByRole('button', { name: 'Product' }).click();
+// Bring the suggestions to the top of the properties panel instead of leaving them half scrolled.
+await page.getByRole('heading', { name: 'Navigation Intelligence' }).evaluate((el) => el.scrollIntoView({ block: 'start' }));
+await preview(page).getByRole('button', { name: 'Product' }).click();
 await save(page, 'workspace');
 await page.getByRole('button', { name: 'Switch to dark theme' }).click();
-await page.getByRole('region', { name: 'Navigation preview' }).getByRole('button', { name: 'Product' }).click();
 await save(page, 'workspace-dark');
 await page.getByRole('button', { name: 'Switch to light theme' }).click();
-await page.close();
 
-// The same app on a phone, for small screens.
-page = await open(1440, 900);
-await page.getByRole('button', { name: 'Preview only' }).click();
-await page.setViewportSize({ width: 390, height: 700 });
+// The app is desktop-only, so the phone picture is the live preview set to Mobile, with its menu open.
 await page.getByRole('button', { name: 'Mobile', exact: true }).click();
-await page.getByRole('region', { name: 'Navigation preview' }).getByRole('button', { name: 'Open menu' }).click();
-await save(page, 'workspace-phone');
+await preview(page).getByRole('button', { name: 'Open menu' }).click();
+await save(page, 'workspace-phone', await preview(page).boundingBox());
 await page.close();
 
 // The two editors, cropped to the editing surface.
@@ -96,13 +102,61 @@ await page.getByRole('button', { name: 'Add menu item' }).click();
 await page.getByRole('region', { name: 'Form editor' }).locator('input[value="New item"]').fill('');
 await page.getByRole('button', { name: 'Add menu item' }).click();
 await page.getByRole('region', { name: 'Form editor' }).locator('input[value="New item"]').fill('Pricing');
-await page.getByRole('tab', { name: 'Checks' }).click();
 const divider = page.getByRole('separator', { name: 'Resize properties panel' });
 for (let i = 0; i < 12; i++) await divider.press('ArrowLeft');
-const panel = await page.locator('.side.right').boundingBox();
-await save(page, 'checks', { ...panel, height: 640 });
+await page.getByRole('tab', { name: 'Checks' }).click();
+const properties = page.getByRole('region', { name: 'Properties' });
+await save(page, 'checks', { ...(await properties.boundingBox()), height: 640 });
+
+// The health score, with the rules that cost the most points.
+await page.getByRole('tab', { name: 'Health' }).click();
+await save(page, 'health', { ...(await properties.boundingBox()), height: 690 });
+
+// Version history: a saved version, a change, and the comparison in words.
+await page.getByRole('tab', { name: 'Project' }).click();
+await page.getByText('Details', { exact: true }).click();
+await page.getByLabel(/Name this version/).fill('Before the pricing change');
+await page.getByRole('button', { name: /Save version/ }).click();
+await page.getByRole('region', { name: 'Form editor' }).locator('input[value="Pricing"]').first().fill('Plans and pricing');
+await page.getByRole('button', { name: /Compare Before the pricing change/ }).click();
+await save(page, 'history', { ...(await properties.boundingBox()), height: 700 });
+await page.close();
+
+// Code export: the dialog with generated React.
+page = await open(1440, 900);
+await page.getByRole('button', { name: 'Export', exact: true }).click();
+await page.getByRole('menuitem', { name: 'Export code' }).click();
+const exporter = page.getByRole('dialog', { name: 'Export code' });
+await exporter.getByRole('radio', { name: /React components/ }).check();
+await exporter.getByText(/Checked:/).waitFor();
+await exporter.getByRole('button', { name: 'src/navigation/Navigation.tsx' }).click();
+await page.waitForTimeout(500);
+await save(page, 'export', await exporter.boundingBox());
+await page.close();
+
+// Templates, including the industry ones and your own.
+page = await open(1440, 900);
+await page.keyboard.press('Escape');
+await page.getByRole('button', { name: 'Projects' }).click();
+await page.getByRole('button', { name: 'New project' }).click();
+const drawer = page.getByRole('dialog', { name: 'New project' });
+await drawer.getByRole('radio', { name: /Enterprise software/ }).check();
+await drawer.locator('.drawer-body').evaluate((el) => { el.scrollTop = 150; });
+await page.waitForTimeout(500);
+await save(page, 'templates', await drawer.boundingBox());
+await page.close();
+
+// The mega menu builder.
+page = await open(1440, 900);
+await page.getByRole('tab', { name: 'Mega' }).click();
+await page.getByRole('button', { name: /Arrange columns/ }).click();
+const builder = page.getByRole('dialog', { name: 'Mega menu builder' });
+await page.waitForTimeout(500);
+await save(page, 'builder', await builder.boundingBox());
+await page.close();
 
 // Social sharing card, drawn with the app's own fonts and tokens.
+page = await open(1440, 900);
 await page.setViewportSize({ width: 1200, height: 630 });
 await page.goto(APP);
 await page.evaluate(() => {
