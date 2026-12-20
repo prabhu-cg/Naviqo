@@ -2,8 +2,9 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
 import { FEATURES as ENTITLEMENTS, type Feature as Entitlement } from '../config/entitlements';
-import { ContactForm, validate } from './components/ContactForm';
+import { ContactForm, mailtoLink, validate } from './components/ContactForm';
 import { FEATURES } from './content/features';
+import { SITE } from './content/site';
 
 describe('feature availability matches the application', () => {
   it('only offers as free and available what the app grants for free', () => {
@@ -31,28 +32,34 @@ describe('contact form', () => {
     expect(Object.keys(validate({ name: ' ', email: 'nope', subject: '', message: 'short' }))).toEqual(['name', 'email', 'subject', 'message']);
   });
 
-  it('does not send invalid input', async () => {
-    const send = vi.fn();
-    vi.stubGlobal('fetch', send);
+  it('does not open an email for invalid input', async () => {
+    const open = vi.fn();
     const user = userEvent.setup();
-    render(<ContactForm endpoint="https://forms.test/x" />);
-    await user.click(screen.getByRole('button', { name: 'Send message' }));
+    render(<ContactForm open={open} />);
+    await user.click(screen.getByRole('button', { name: 'Open in my email app' }));
     expect(screen.getByLabelText('Name')).toHaveFocus();
-    expect(send).not.toHaveBeenCalled();
+    expect(open).not.toHaveBeenCalled();
   });
 
-  it('reports success and clears, and reports failure and keeps the text', async () => {
-    const send = vi.fn().mockResolvedValueOnce({ ok: false, status: 500 }).mockResolvedValueOnce({ ok: true });
-    vi.stubGlobal('fetch', send);
+  it('opens a ready-made email to the site address', async () => {
+    const open = vi.fn();
     const user = userEvent.setup();
-    render(<ContactForm endpoint="https://forms.test/x" />);
+    render(<ContactForm open={open} />);
     await fill(user);
-    await user.click(screen.getByRole('button', { name: 'Send message' }));
-    expect(screen.getByRole('status')).toHaveTextContent('was not sent');
-    expect(screen.getByLabelText('Name')).toHaveValue('Sam');
-    await user.click(screen.getByRole('button', { name: 'Send message' }));
-    expect(screen.getByRole('status')).toHaveTextContent('was sent');
-    expect(screen.getByLabelText('Name')).toHaveValue('');
-    expect(JSON.parse(send.mock.calls[1][1].body)).toMatchObject({ email: 'sam@example.com' });
+    await user.click(screen.getByRole('button', { name: 'Open in my email app' }));
+    expect(open).toHaveBeenCalledOnce();
+    const url = new URL(open.mock.calls[0][0]);
+    expect(url.protocol).toBe('mailto:');
+    expect(url.pathname).toBe(SITE.email);
+    expect(url.searchParams.get('subject')).toBe('Hello');
+    expect(url.searchParams.get('body')).toContain('A question about menus.');
+    expect(url.searchParams.get('body')).toContain('sam@example.com');
+    expect(screen.getByRole('status')).toHaveTextContent(SITE.email);
+  });
+
+  it('cannot be tricked into addressing another recipient', () => {
+    const url = mailtoLink({ name: 'x', email: 'a@b.co', subject: 'hi&cc=evil@x.com', message: 'm\nBcc: evil@x.com' });
+    expect(new URL(url).searchParams.get('cc')).toBeNull();
+    expect(url.split('?')[0]).toBe(`mailto:${SITE.email}`);
   });
 });

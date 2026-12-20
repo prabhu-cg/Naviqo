@@ -52,13 +52,12 @@ Copy `.env.example` to `.env.local`, or set these in your host's build settings.
 |---|---|
 | `SITE_URL` | Public address of the site root, including any sub-path. Needed for canonical URLs, `og:image` and `sitemap.xml`. Read from the shell environment (on Vercel the production domain is used if unset). |
 | `BASE_PATH` | Sub-path the site is served from, for example `/Naviqo/`. Default `/`. |
-| `VITE_CONTACT_ENDPOINT` | Where the contact form posts JSON. Empty means the form is shown as not active. |
 
 `SITE_URL` and `BASE_PATH` are read by Node, so `.env.local` does not apply to them: export them or set them in the host.
 
 ### Contact form
 
-Use a form service that accepts a JSON `POST` (for example Formspree) or your own endpoint, and set `VITE_CONTACT_ENDPOINT` to it. The address is visible in the built files, so it must not contain a secret. The form validates input and has a honeypot field, but the service must also validate, rate-limit and filter spam, because browser checks can be bypassed. Send one test message after deploying.
+The form checks the fields and then opens the visitor's own email app (`mailto:`) with the message ready, addressed to the email in `src/site/content/site.ts` (`SITE.email`). Nothing is stored or sent by the site itself. To use a form service later, replace the `open` step in `src/site/components/ContactForm.tsx` with a `POST`; it must then validate, rate-limit and filter spam itself.
 
 ## Editing website content
 
@@ -72,7 +71,7 @@ Product images are screenshots of the real app. After a UI change, run `npm run 
 
 The build is static files in `dist/`.
 
-**Vercel:** import the repository (the Vite preset works) and set `SITE_URL`, and `VITE_CONTACT_ENDPOINT` if you have one. `vercel.json` keeps trailing slashes. Check that the plan's terms fit your use; the free Hobby plan is for non-commercial projects.
+**Vercel:** import the repository (the Vite preset works) and set `SITE_URL`. `vercel.json` keeps trailing slashes. Check that the plan's terms fit your use; the free Hobby plan is for non-commercial projects.
 
 **GitHub Pages:** set Settings → Pages → Source to "GitHub Actions" and add `.github/workflows/pages.yml`:
 
@@ -99,7 +98,6 @@ jobs:
         env:
           BASE_PATH: /Naviqo/
           SITE_URL: https://prabhu-cg.github.io/Naviqo
-          VITE_CONTACT_ENDPOINT: ${{ vars.VITE_CONTACT_ENDPOINT }}
       - uses: actions/upload-pages-artifact@v3
         with: { path: dist }
       - id: deploy
@@ -110,20 +108,19 @@ On a project sub-path, `robots.txt` is not at the domain root, so crawlers will 
 
 ## Testing checklist
 
-Automated (`npm test`, `npm run test:e2e`; 210 unit and 35 end-to-end tests at V1.1): app behaviour, V1.1 features, V1.0 compatibility and migration, large hierarchies, responsive breakpoints, imports and backups; every website page pre-rendered with unique metadata and no console errors; internal links and anchors; axe scan with no serious violations in light and dark; no sideways scroll at 360px and 768px; mobile menu by keyboard; app links and templates; inactive contact form; feature availability matching the app.
+Automated (`npm test`, `npm run test:e2e`; 210 unit and 35 end-to-end tests at V1.1): app behaviour, V1.1 features, V1.0 compatibility and migration, large hierarchies, responsive breakpoints, imports and backups; every website page pre-rendered with unique metadata and no console errors; internal links and anchors; axe scan with no serious violations in light and dark; no sideways scroll at 360px and 768px; mobile menu by keyboard; app links and templates; contact form validation and mailto link; feature availability matching the app.
 
 By hand, before launch:
 
 - [ ] Read every page on a real phone.
 - [ ] Use the site and app with VoiceOver or NVDA.
 - [ ] Check Safari and Firefox.
-- [ ] Send a real contact form message.
+- [ ] Click through the contact form once and confirm the email opens.
 - [ ] Check a shared link shows the title and image.
 
 ## Deployment checklist
 
 - [ ] `SITE_URL` (and `BASE_PATH` on a sub-path) set for the build
-- [ ] `VITE_CONTACT_ENDPOINT` set, or the "not active" notice is acceptable
 - [ ] Legal pages completed (operator name, address, governing law) and reviewed, then the draft notice removed from `src/site/pages/legal.tsx`
 - [ ] Privacy Policy names the form provider and host
 - [ ] Pricing and feature statuses still true

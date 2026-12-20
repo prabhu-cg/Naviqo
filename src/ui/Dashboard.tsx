@@ -8,13 +8,14 @@ import { useStore } from '../state/store';
 import { ConfirmDialog, Field } from './common';
 import { Drawer } from './Drawer';
 import { ImportDrawer } from './ImportDrawer';
+import { LogoMark } from './LogoMark';
 import { Menu } from './Menu';
 import { ThemeToggle } from './theme';
 
 export function Brand() {
   return (
     <div className="brand">
-      <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width={32} height={32} />
+      <LogoMark />
       <div>
         <strong>Naviqo</strong>
         <span>Structure. Design. Navigate.</span>

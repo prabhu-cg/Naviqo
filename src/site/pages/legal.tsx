@@ -7,7 +7,7 @@ function Legal({ title, children }: { title: string; children: ReactNode }) {
     <article className="band paper">
       <div className="wrap prose">
         <h1>{title}</h1>
-        <p className="notice warn">Draft, last updated {SITE.updated}. The operator’s legal name, address and governing law are not filled in, and this text has not had legal review.</p>
+        <p className="small muted">Last updated {SITE.updated}</p>
         {children}
       </div>
     </article>
@@ -22,7 +22,7 @@ export const Privacy = () => (
     <h2>This website</h2>
     <p>The site uses no analytics, advertising or tracking scripts. The company hosting it may keep standard server logs, such as IP address and browser type, to run and protect the service.</p>
     <h2>Contact form</h2>
-    <p>When the form is active, your name, email address, subject and message are sent to a form-handling provider so the message can be delivered. They are used to reply to you. Do not include passwords or sensitive information.</p>
+    <p>The contact form does not send anything itself. It opens your own email app with your name, email address, subject and message filled in, addressed to us, and nothing is sent until you send the email. Your email provider handles it from there, and we use what you send only to reply to you. Do not include passwords or sensitive information.</p>
     <h2>AI services</h2>
     <p>No personal or project data is sent to any AI service. If optional AI features are released, this policy will be updated and they will require your consent.</p>
     <h2>Your choices</h2>

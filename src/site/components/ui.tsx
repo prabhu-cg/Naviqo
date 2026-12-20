@@ -1,13 +1,14 @@
 import { ArrowRight, Check } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
-import { APP_URL, asset } from '../content/site';
+import { LogoMark } from '../../ui/LogoMark';
+import { APP_URL } from '../content/site';
 import { STATUS_LABELS, type Status } from '../content/features';
 
 export function Logo() {
   return (
     <span className="logo">
-      <img src={asset('favicon.svg')} alt="" width={32} height={32} />
+      <LogoMark />
       <span className="logo-word">Naviqo</span>
     </span>
   );

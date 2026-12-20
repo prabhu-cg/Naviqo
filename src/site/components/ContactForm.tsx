@@ -1,6 +1,5 @@
-import { useRef, useState, type FormEvent } from 'react';
-
-export const CONTACT_ENDPOINT: string = import.meta.env.VITE_CONTACT_ENDPOINT ?? '';
+import { useState, type FormEvent } from 'react';
+import { SITE } from '../content/site';
 
 type Values = { name: string; email: string; subject: string; message: string };
 const EMPTY: Values = { name: '', email: '', subject: '', message: '' };
@@ -15,39 +14,29 @@ export function validate(v: Values): Partial<Values> {
   return errors;
 }
 
+/** The address and body of the email the form opens in the visitor's own mail app. */
+export function mailtoLink(v: Values, to: string = SITE.email): string {
+  const body = `${v.message.trim()}\n\n${v.name.trim()}\n${v.email.trim()}`;
+  return `mailto:${to}?subject=${encodeURIComponent(v.subject.trim())}&body=${encodeURIComponent(body)}`;
+}
+
 /**
- * Posts JSON to the configured form provider. Without one it says so and cannot
- * be sent. Spam is limited by a honeypot field; the provider must enforce its
- * own rate limits and validation, since anything here can be bypassed.
+ * Checks the fields, then opens the visitor's email app with the message ready
+ * to send. Nothing leaves the browser until they send the email themselves.
  */
-export function ContactForm({ endpoint = CONTACT_ENDPOINT }: { endpoint?: string }) {
+export function ContactForm({ open = (url: string) => window.location.assign(url) }: { open?: (url: string) => void }) {
   const [values, setValues] = useState(EMPTY);
   const [errors, setErrors] = useState<Partial<Values>>({});
-  const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
-  const trap = useRef<HTMLInputElement>(null);
-  const active = endpoint !== '';
+  const [opened, setOpened] = useState(false);
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!active || state === 'sending') return;
     const found = validate(values);
     setErrors(found);
     const first = Object.keys(found)[0];
     if (first) return event.currentTarget.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
-    if (trap.current?.value) return setState('sent');
-    setState('sending');
-    try {
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(values),
-      });
-      if (!response.ok) throw new Error(String(response.status));
-      setValues(EMPTY);
-      setState('sent');
-    } catch {
-      setState('failed');
-    }
+    open(mailtoLink(values));
+    setOpened(true);
   }
 
   const field = (key: keyof Values, label: string, props: { type?: string; autoComplete?: string; rows?: number }) => {
@@ -55,9 +44,9 @@ export function ContactForm({ endpoint = CONTACT_ENDPOINT }: { endpoint?: string
     return (
       <div className="field">
         <label htmlFor={`c-${key}`}>{label}</label>
-        <Control id={`c-${key}`} name={key} value={values[key]} maxLength={Number(LIMITS[key])} disabled={!active}
+        <Control id={`c-${key}`} name={key} value={values[key]} maxLength={Number(LIMITS[key])}
           aria-invalid={!!errors[key]} aria-describedby={errors[key] ? `c-${key}-e` : undefined}
-          onChange={(e) => setValues({ ...values, [key]: e.target.value })} {...props} />
+          onChange={(e) => { setValues({ ...values, [key]: e.target.value }); setOpened(false); }} {...props} />
         {errors[key] && <p id={`c-${key}-e`} className="hint error">{errors[key]}</p>}
       </div>
     );
@@ -65,18 +54,18 @@ export function ContactForm({ endpoint = CONTACT_ENDPOINT }: { endpoint?: string
 
   return (
     <form className="contact-form" onSubmit={submit} noValidate>
-      {!active && <p className="notice warn">This form is not active yet, so nothing can be sent from it.</p>}
       {field('name', 'Name', { autoComplete: 'name' })}
       {field('email', 'Email', { type: 'email', autoComplete: 'email' })}
       {field('subject', 'Subject', {})}
       {field('message', 'Message', { rows: 6 })}
-      <input ref={trap} className="trap" type="text" name="company_website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
-      <button type="submit" className="btn primary large" disabled={!active || state === 'sending'}>
-        {state === 'sending' ? 'Sending…' : 'Send message'}
-      </button>
+      <button type="submit" className="btn primary large">Open in my email app</button>
       <div role="status">
-        {state === 'sent' && <p className="notice ok">Thank you. Your message was sent.</p>}
-        {state === 'failed' && <p className="notice error">Your message was not sent. Check your connection and try again; your text is still here.</p>}
+        {opened && (
+          <p className="notice ok">
+            Your email app should have opened with the message ready to send. If nothing happened, email us at{' '}
+            <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
+          </p>
+        )}
       </div>
     </form>
   );

@@ -124,10 +124,15 @@ test('the mobile menu works from the keyboard', async ({ page }) => {
   await expect(menu).toHaveCount(0);
 });
 
-test('the unconfigured contact form cannot be sent and says why', async ({ page }) => {
+test('the contact form checks input, then opens a ready-made email', async ({ page }) => {
   await page.goto('/contact/');
-  await expect(page.getByText('This form is not active yet')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Send message' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Open in my email app' }).click();
+  await expect(page.getByText('Enter your name.')).toBeVisible();
+  await page.getByLabel('Name').fill('Sam');
+  await page.getByLabel('Email').fill('sam@example.com');
+  await page.getByLabel('Subject').fill('Hello');
+  await page.getByLabel('Message').fill('A question about menus.');
+  await expect(page.getByRole('button', { name: 'Open in my email app' })).toBeEnabled();
 });
 
 test('scrolling through the steps organises the pages', async ({ page }) => {

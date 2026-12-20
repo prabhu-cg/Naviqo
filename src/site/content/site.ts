@@ -4,7 +4,8 @@ export const SITE = {
   summary: 'A visual navigation design platform: organise, explore and preview website navigation before you build it.',
   /** Add { label, href } entries only for profiles that actually exist. */
   social: [] as { label: string; href: string }[],
-  updated: '10 December 2026',
+  updated: '20 December 2026',
+  email: 'productsanddesigns@gmail.com',
 };
 
 /** The application is served from /app/ on the same site. */
