@@ -36,7 +36,7 @@ function Compare({ candidates, onClose }: { candidates: Candidate[]; onClose(): 
   const [viewport, setViewport] = useState<Viewport>('desktop');
   return (
     <Modal label="Compare variations" onClose={onClose} wide>
-      <div className="row between">
+      <div className="modal-head">
         <h2>Compare</h2>
         <div className="segmented" role="group" aria-label="Comparison viewport">
           {VIEWPORTS.map((v) => <button key={v} type="button" aria-pressed={viewport === v} onClick={() => setViewport(v)}>{v}</button>)}

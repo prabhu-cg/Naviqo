@@ -79,8 +79,9 @@ fieldset.inline .toggle, .segmented[aria-label$="viewport"] button { text-transf
 .side.left { display: flex; flex-direction: column; background: var(--surface); }
 .side.left > .layers { flex: 1 0 auto; }
 .side.right { display: flex; flex-direction: column; overflow: hidden; background: var(--background); }
-.side-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 8px 0 16px; }
-.side-head h2 { margin: 0; font-size: 1.1rem; }
+/* Same title as the Layers panel: the global h2 size, and the collapse button at the same height. */
+.side-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 8px 8px 0 12px; }
+.side-head h2 { margin: 0; height: 28px; }
 .side-status { position: sticky; bottom: 0; margin: auto 0 0; padding: 10px 16px; font-size: 12px; color: var(--muted-foreground); background: var(--surface); border-top: 1px solid var(--border); }
 .side-status.failed { color: var(--destructive); font-weight: 600; }
 .collapse { position: absolute; z-index: 3; top: 8px; right: 8px; }
@@ -347,3 +348,19 @@ h4 { margin: 8px 0 0; font-size: 12px; font-weight: 600; letter-spacing: 0; colo
 .segmented.scroll-x button { flex: none; white-space: nowrap; }
 
 .app-side nav a[aria-current='page'] { background: var(--accent); font-weight: 600; box-shadow: 0 0 0 1px var(--primary) inset; }
+
+/* Wide dialogs: a larger title in one row with its close button, then a short intro. */
+.modal-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.modal-head h2 { margin: 0; }
+.modal.wide h2 { font-size: 1.6rem; line-height: 1.2; }
+.modal-intro { max-width: 72ch; font-size: 14px; line-height: 1.55; color: var(--muted-foreground); text-wrap: pretty; }
+.modal.wide { gap: 18px; padding: 24px 28px 28px; }
+
+/* Mega menu builder */
+.mb-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.mb-lane header { min-height: 32px; }
+.mb-group { padding: 10px 12px 6px; }
+.mb-extra > section { min-width: 0; }
+.mb-extra li { gap: 12px; min-height: 40px; }
+.mb-extra .mb-name { flex: 0 1 auto; }
+.mb-extra li > svg { flex: none; color: var(--muted-foreground); }

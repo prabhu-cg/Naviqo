@@ -63,7 +63,7 @@ export function ExportDialog({ onClose }: { onClose(): void }) {
 
   return (
     <Modal label="Export code" wide onClose={onClose}>
-      <header className="row between">
+      <header className="modal-head">
         <h2>Export code <ProTag /></h2>
         <button type="button" className="icon-btn" aria-label="Close" onClick={onClose}><X size={18} aria-hidden /></button>
       </header>

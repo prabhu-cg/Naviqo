@@ -82,7 +82,7 @@ export function MegaBuilder({ onClose }: { onClose(): void }) {
   if (!parent) {
     return (
       <Modal label="Mega menu builder" onClose={onClose} wide>
-        <div className="row between"><h2>Mega menu builder</h2><button type="button" className="icon-btn" aria-label="Close builder" data-autofocus onClick={onClose}><X size={18} aria-hidden /></button></div>
+        <div className="modal-head"><h2>Mega menu builder</h2><button type="button" className="icon-btn" aria-label="Close builder" data-autofocus onClick={onClose}><X size={18} aria-hidden /></button></div>
         <p className="empty">Add a top-level item with grouped children to arrange its panel. A group is a child that has its own items, or is marked as a group heading.</p>
       </Modal>
     );
@@ -102,12 +102,12 @@ export function MegaBuilder({ onClose }: { onClose(): void }) {
 
   return (
     <Modal label="Mega menu builder" onClose={onClose} wide>
-      <div className="row between">
+      <div className="modal-head">
         <h2>Mega menu builder</h2>
         <button type="button" className="icon-btn" aria-label="Close builder" data-autofocus onClick={onClose}><X size={18} aria-hidden /></button>
       </div>
-      <p className="muted small-text">Drag a group to another column, or use its arrows. Column sliders set relative widths. Changes appear in the live preview and belong to the current design, not to your menu content, except reordering within a column, which changes the order of your items.</p>
-      <div className="row wrap">
+      <p className="modal-intro">Drag a group to another column, or use its arrows. Column sliders set relative widths. Changes appear in the live preview and belong to the current design, not to your menu content, except reordering within a column, which changes the order of your items.</p>
+      <div className="mb-controls">
         <Field label="Panel to arrange">
           {(f) => <select id={f} value={parent.id} onChange={(e) => setParentId(e.target.value)}>{parents.map((p) => <option key={p.id} value={p.id}>{p.label || 'Untitled'}</option>)}</select>}
         </Field>
