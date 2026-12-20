@@ -11,6 +11,10 @@
 - **Project organisation:** search by name, description, tags and menu labels; tags; duplicate; archive and restore from archive.
 
 **Changed**
+- **Layers:** the action toolbar is gone; right-click an item (or press the Menu key) for Add child, Add sibling, Duplicate, Move up/down, Nest, Move out and Delete.
+- **Workspace:** the save state is at the bottom of the layers panel (a failure still raises an alert in the header); the Preview only mode is removed (use the full screen button on the live preview, which now shows only the preview and its Desktop, Tablet and Mobile tabs); Export code and Export JSON are one Export menu; the right panel has a Properties title with its collapse button beside it, and its tabs, like the Checks filter, are one row that scrolls sideways.
+- **Preview:** menus in the editor's preview stay open when a link is clicked or focus moves to the panels, so edits show in the open menu at once. Escape or the menu's own button closes it.
+- **Dashboard:** Projects and Examples are separate views; one sticky header holds the theme toggle, New project and a single Backup & import menu.
 - Schema version 3 adds `archived` and `tags` to projects. Schema 1 and 2 projects upgrade automatically (`MIGRATIONS[2]`) and are not rewritten until you save.
 - The Pro list now separates features open during the preview from those that still need a server.
 - `package.json` and exported files report app version 2.0.0.

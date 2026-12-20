@@ -147,8 +147,14 @@ export function Dashboard() {
     const id = new URLSearchParams(window.location.search).get('template');
     return TEMPLATES.some((t) => t.id === id) ? id : null;
   });
+  // Projects and Examples are two views of this page. The address keeps the choice so it survives a reload.
+  const [view, setView] = useState<'projects' | 'examples'>(() => (window.location.hash === '#examples' ? 'examples' : 'projects'));
+  const show = (next: 'projects' | 'examples') => {
+    setView(next);
+    window.history.replaceState(null, '', `${window.location.pathname}${next === 'examples' ? '#examples' : ''}`);
+  };
   useEffect(() => {
-    if (window.location.search) window.history.replaceState(null, '', window.location.pathname);
+    if (window.location.search) window.history.replaceState(null, '', `${window.location.pathname}${window.location.hash}`);
   }, []);
   const [importing, setImporting] = useState(false);
   const [doomed, setDoomed] = useState<Project | null>(null);
@@ -162,26 +168,30 @@ export function Dashboard() {
       <aside className="app-side">
         <Brand />
         <nav aria-label="Dashboard">
-          <a href="#projects"><FolderOpen size={18} aria-hidden /> Projects</a>
-          <a href="#examples"><LayoutTemplate size={18} aria-hidden /> Examples</a>
+          <a href="#projects" aria-current={view === 'projects' ? 'page' : undefined} onClick={(e) => { e.preventDefault(); show('projects'); }}><FolderOpen size={18} aria-hidden /> Projects</a>
+          <a href="#examples" aria-current={view === 'examples' ? 'page' : undefined} onClick={(e) => { e.preventDefault(); show('examples'); }}><LayoutTemplate size={18} aria-hidden /> Examples</a>
           <a href={import.meta.env.BASE_URL}><Globe size={18} aria-hidden /> Website</a>
         </nav>
         <div className="app-side-foot">
           <p>Free plan. Projects are saved in this browser only; export JSON to back them up.</p>
-          <ThemeToggle />
         </div>
       </aside>
 
       <main className="page">
+        {/* The header stays put while the page scrolls, so choosing Projects or Examples never collapses it. */}
+        <header className="page-head sticky">
+          <h1 id="projects">{view === 'examples' ? 'Examples' : 'Projects'}</h1>
+          <div className="row wrap">
+            <ThemeToggle />
+            <button type="button" className="btn primary" onClick={() => setCreating('blank')}><Plus size={16} aria-hidden /> New project</button>
+            <Menu label="Backup & import" trigger={{ text: 'Backup & import' }} items={[
+              { label: 'Back up all', icon: Archive, disabled: projects.length === 0, run: () => downloadBackup(projects) },
+              { label: 'Import JSON', icon: FileUp, run: () => setImporting(true) },
+            ]} />
+          </div>
+        </header>
+        {view === 'projects' && (
         <section aria-labelledby="projects" className="page-section">
-          <header className="page-head">
-            <h1 id="projects">Projects</h1>
-            <div className="row wrap">
-              <button type="button" className="btn" disabled={projects.length === 0} onClick={() => downloadBackup(projects)}><Archive size={16} aria-hidden /> Back up all</button>
-              <button type="button" className="btn" onClick={() => setImporting(true)}><FileUp size={16} aria-hidden /> Import JSON</button>
-              <button type="button" className="btn primary" onClick={() => setCreating('blank')}><Plus size={16} aria-hidden /> New project</button>
-            </div>
-          </header>
           {projects.length > 0 && (
             <div className="row wrap project-tools">
               <div className="search-field">
@@ -194,7 +204,7 @@ export function Dashboard() {
             </div>
           )}
           {recent.length === 0 ? (
-            <p className="empty-block">{projects.length === 0 ? 'No projects yet. Start with a blank one, or open an example below and change it to suit you.' : query ? `No ${showArchived ? 'archived ' : ''}projects match “${query}”.` : showArchived ? 'No archived projects.' : 'Every project is archived. Tick “Show archived” to see them.'}</p>
+            <p className="empty-block">{projects.length === 0 ? 'No projects yet. Start with a blank one, or choose an example from the Examples page and change it to suit you.' : query ? `No ${showArchived ? 'archived ' : ''}projects match “${query}”.` : showArchived ? 'No archived projects.' : 'Every project is archived. Tick “Show archived” to see them.'}</p>
           ) : (
             <ul className="projects">
               {recent.map((p) => (
@@ -221,7 +231,9 @@ export function Dashboard() {
             </ul>
           )}
         </section>
+        )}
 
+        {view === 'examples' && (
         <section aria-labelledby="examples" className="page-section">
           <h2 id="examples">Start from an example</h2>
           <ul className="examples">
@@ -237,6 +249,7 @@ export function Dashboard() {
             ))}
           </ul>
         </section>
+        )}
       </main>
 
       {creating && <CreateDrawer initial={creating} onClose={() => setCreating(null)} />}

@@ -51,7 +51,8 @@ async function create(page: Page, template: string) {
 
 /** Exports from the real interface, unzips the download and returns the folder holding the files. */
 async function exportAs(page: Page, format: RegExp): Promise<string> {
-  await page.getByRole('button', { name: 'Export code' }).click();
+  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Export code' }).click();
   const dialog = page.getByRole('dialog', { name: 'Export code' });
   await dialog.getByRole('radio', { name: format }).check();
   await expect(dialog.getByText(/Checked: \d+ files/)).toBeVisible();
@@ -135,4 +136,70 @@ test('history, health and templates work end to end', async ({ page }) => {
   await page.getByRole('tab', { name: /^Project/ }).click();
   await expect(page.getByText('Baseline', { exact: true })).toBeVisible();
   expect(await serious(page, '.inspector')).toEqual([]);
+});
+
+test('right-click menu, scrolling tabs, full screen and a menu that stays open', async ({ page }) => {
+  await create(page, 'SaaS product');
+  // Layers: no toolbar, a context menu instead.
+  await expect(page.getByRole('toolbar')).toHaveCount(0);
+  await page.getByRole('region', { name: 'Navigation layers' }).locator('.layer-name', { hasText: 'Pricing' }).click({ button: 'right' });
+  const menu = page.getByRole('menu', { name: 'Actions for Pricing' });
+  await expect(menu).toBeVisible();
+  await menu.getByRole('menuitem', { name: 'Move up' }).click();
+  await expect(menu).toHaveCount(0);
+
+  // The save state lives at the bottom of the left panel.
+  const left = page.getByRole('region', { name: 'Navigation layers' });
+  await expect(left.getByText('Saved in this browser')).toBeVisible();
+  const box = (await left.getByText('Saved in this browser').boundingBox())!;
+  const panel = (await left.boundingBox())!;
+  expect(box.y + box.height).toBeGreaterThan(panel.y + panel.height - 60);
+
+  // Properties: a title, the collapse button beside it, and all seven tabs in one scrollable row.
+  const props = page.getByRole('region', { name: 'Properties' });
+  await expect(props.getByRole('heading', { name: 'Properties' })).toBeVisible();
+  const tabs = props.getByRole('tablist');
+  const tabBoxes = await tabs.getByRole('tab').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+  expect(new Set(tabBoxes).size).toBe(1);
+  expect(await tabs.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+  await tabs.getByRole('tab', { name: 'Project' }).click();
+  await expect(tabs.getByRole('tab', { name: 'Project' })).toBeInViewport();
+
+  // The menu stays open while editing on the right.
+  await tabs.getByRole('tab', { name: 'Item' }).click();
+  const preview = page.getByRole('region', { name: 'Navigation preview' });
+  await preview.getByRole('button', { name: /Product/ }).click();
+  await preview.getByRole('link', { name: /Analytics/ }).click();
+  await expect(preview.getByRole('button', { name: /Product/ })).toHaveAttribute('aria-expanded', 'true');
+  await page.getByRole('region', { name: 'Navigation layers' }).locator('.layer-name', { hasText: 'Analytics' }).click();
+  await props.getByLabel('Label').fill('Insights');
+  await expect(preview.getByRole('button', { name: /Product/ })).toHaveAttribute('aria-expanded', 'true');
+  await expect(preview.getByRole('link', { name: /Insights/ })).toBeVisible();
+
+  // Full screen: only the preview and its three size tabs.
+  await page.getByRole('button', { name: 'Full screen preview' }).click();
+  await expect(page.getByRole('group', { name: 'Editing mode' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Projects/ })).toHaveCount(0);
+  await expect(page.getByRole('group', { name: 'Viewport' }).getByRole('button')).toHaveCount(3);
+  await expect(preview).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('group', { name: 'Editing mode' })).toBeVisible();
+});
+
+test('the dashboard has one header, a Backup & import menu and separate Projects and Examples views', async ({ page }) => {
+  const nav = page.getByRole('navigation', { name: 'Dashboard' });
+  await expect(nav.getByRole('link', { name: 'Projects' })).toHaveAttribute('aria-current', 'page');
+  await page.getByRole('button', { name: 'Backup & import' }).click();
+  await expect(page.getByRole('menuitem')).toHaveText([/Back up all/, /Import JSON/]);
+  await page.keyboard.press('Escape');
+  await nav.getByRole('link', { name: 'Examples' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Examples' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Start from an example' })).toBeVisible();
+  // The header stays in place and keeps the same buttons.
+  await expect(page.getByRole('button', { name: /New project/ })).toBeInViewport();
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1, name: 'Examples' })).toBeVisible();
+  await nav.getByRole('link', { name: 'Projects' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Projects' })).toBeVisible();
+  expect(await serious(page)).toEqual([]);
 });

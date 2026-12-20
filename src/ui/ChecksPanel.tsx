@@ -54,7 +54,7 @@ export function ChecksPanel({ onOpenItem }: { onOpenItem(): void }) {
         {issues.length === 0 ? 'No problems found.' : `${counts.error} error${counts.error === 1 ? '' : 's'}, ${counts.warning} warning${counts.warning === 1 ? '' : 's'}, ${counts.info} suggestion${counts.info === 1 ? '' : 's'}.`}
       </p>
       {issues.length > 0 && (
-        <div className="segmented small" role="group" aria-label="Show">
+        <div className="segmented small scroll-x" role="group" aria-label="Show">
           {(['all', 'error', 'warning', 'info'] as const).map((f) => (
             <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)}>{f === 'all' ? 'All' : `${LABEL[f]} ${counts[f]}`}</button>
           ))}

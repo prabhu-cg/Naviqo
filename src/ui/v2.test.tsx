@@ -38,7 +38,8 @@ describe('code export dialog', () => {
     URL.revokeObjectURL = vi.fn();
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) { saved[saved.length - 1].name = this.download; });
     const user = workspace();
-    await user.click(screen.getByRole('button', { name: 'Export code' }));
+    await user.click(screen.getByRole('button', { name: 'Export' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Export code' }));
     const dialog = await screen.findByRole('dialog', { name: 'Export code' });
     expect(within(dialog).getByText('Pro preview')).toBeInTheDocument();
     await within(dialog).findByText(/Checked: \d+ files, ready to download/);
@@ -56,7 +57,8 @@ describe('code export dialog', () => {
 
   it('blocks the download and says why when nothing is selected', async () => {
     const user = workspace();
-    await user.click(screen.getByRole('button', { name: 'Export code' }));
+    await user.click(screen.getByRole('button', { name: 'Export' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Export code' }));
     const dialog = await screen.findByRole('dialog', { name: 'Export code' });
     await user.click(within(dialog).getByRole('checkbox', { name: /Wide screens/ }));
     await user.click(within(dialog).getByRole('checkbox', { name: /Phones/ }));
@@ -67,7 +69,8 @@ describe('code export dialog', () => {
   it('offers saved variations and exports the chosen one', async () => {
     const user = workspace();
     act(() => { state().saveVariation('Compact'); });
-    await user.click(screen.getByRole('button', { name: 'Export code' }));
+    await user.click(screen.getByRole('button', { name: 'Export' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Export code' }));
     const dialog = await screen.findByRole('dialog', { name: 'Export code' });
     expect(within(dialog).getByRole('option', { name: 'Compact' })).toBeInTheDocument();
   });

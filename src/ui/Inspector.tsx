@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { runChecks } from '../checks/accessibility';
 import { useStore } from '../state/store';
 import { ChecksPanel } from './ChecksPanel';
@@ -15,11 +15,14 @@ type Tab = (typeof TABS)[number];
 export function Inspector() {
   const [tab, setTab] = useState<Tab>('Item');
   const project = useStore((s) => s.project)!;
+  const strip = useRef<HTMLDivElement>(null);
+  // Keep the chosen tab in view when the strip has scrolled sideways.
+  useEffect(() => { strip.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }); }, [tab]);
   const problems = runChecks(project).filter((i) => i.severity !== 'info').length;
 
   return (
     <div className="inspector">
-      <div className="tabs" role="tablist" aria-label="Properties">
+      <div ref={strip} className="tabs" role="tablist" aria-label="Properties">
         {TABS.map((t) => (
           <button key={t} type="button" role="tab" id={`tab-${t}`} aria-selected={tab === t} aria-controls="tabpanel"
             tabIndex={tab === t ? 0 : -1} onClick={() => setTab(t)}
@@ -28,7 +31,9 @@ export function Inspector() {
               if (!step) return;
               const next = TABS[(TABS.indexOf(t) + step + TABS.length) % TABS.length];
               setTab(next);
-              document.getElementById(`tab-${next}`)?.focus();
+              const node = document.getElementById(`tab-${next}`);
+              node?.focus();
+              node?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
             }}>
             {t}
             {t === 'Checks' && problems > 0 && <span className="count">{problems}</span>}

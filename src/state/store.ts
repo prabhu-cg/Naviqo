@@ -12,7 +12,7 @@ import type { Recommendation } from '../recommend/engine';
 import { applyTokens, type TokenSet } from '../design/tokens';
 import { autoSnapshot } from '../history/versions';
 
-export type EditorMode = 'form' | 'visual' | 'preview';
+export type EditorMode = 'form' | 'visual';
 export type SaveStatus = 'saved' | 'failed';
 
 const HISTORY_LIMIT = 100;

@@ -410,7 +410,8 @@ describe('import, backup and restore in the application', () => {
     return userEvent.setup();
   };
   const upload = async (user: ReturnType<typeof userEvent.setup>, text: string, name = 'x.json') => {
-    await user.click(screen.getByRole('button', { name: 'Import JSON' }));
+    await user.click(screen.getByRole('button', { name: 'Backup & import' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Import JSON' }));
     await user.upload(screen.getByTestId('import-input'), file(name, 'application/json', text));
   };
 
@@ -473,9 +474,10 @@ describe('import, backup and restore in the application', () => {
     expect(state().projects.find((p) => p.id === original.id)!.name).toBe(original.name);
   });
 
-  it('shows the backup button only when there is something to back up', () => {
-    dashboard();
-    expect(screen.getByRole('button', { name: 'Back up all' })).toBeDisabled();
+  it('offers a backup only when there is something to back up', async () => {
+    const user = dashboard();
+    await user.click(screen.getByRole('button', { name: 'Backup & import' }));
+    expect(screen.getByRole('menuitem', { name: 'Back up all' })).toBeDisabled();
   });
 });
 

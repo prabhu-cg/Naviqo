@@ -40,7 +40,7 @@ export function Preview({ full, onToggleFull }: { full?: boolean; onToggleFull?:
             onChange={(e) => setPreviewWidth(Number(e.target.value))} />
         </label>
         {onToggleFull && (
-          <button type="button" className="icon-btn" aria-label="Full-screen canvas" aria-pressed={full} title="Full-screen canvas ( F )" onClick={onToggleFull}>
+          <button type="button" className="icon-btn" aria-label={full ? 'Exit full screen' : 'Full screen preview'} title={full ? 'Exit full screen ( Esc )' : 'Full screen preview ( F )'} onClick={onToggleFull}>
             {full ? <Minimize2 size={16} aria-hidden /> : <Maximize2 size={16} aria-hidden />}
           </button>
         )}

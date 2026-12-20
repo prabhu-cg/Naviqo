@@ -5,6 +5,7 @@ import { useStore, type EditorMode } from '../state/store';
 import { FormEditor } from './FormEditor';
 import { ExportDialog } from './ExportDialog';
 import { Inspector } from './Inspector';
+import { Menu } from './Menu';
 import { LayersPanel } from './LayersPanel';
 import { Preview } from './Preview';
 import { ThemeToggle } from './theme';
@@ -59,7 +60,6 @@ function TitleInput({ value, onChange }: { value: string; onChange(v: string): v
 const MODES: { id: EditorMode; label: string }[] = [
   { id: 'form', label: 'Form' },
   { id: 'visual', label: 'Visual' },
-  { id: 'preview', label: 'Preview only' },
 ];
 
 const PANELS_KEY = 'naviqo-panels';
@@ -130,7 +130,7 @@ export function Workspace() {
   // Keep each editor's scroll position, and make sure the selection stays on screen after switching.
   useLayoutEffect(() => {
     const el = editorRef.current;
-    if (!el || mode === 'preview') return;
+    if (!el) return;
     el.scrollTop = scroll.current[mode] ?? 0;
     if (selectedId) el.querySelector(`[data-item="${selectedId}"]`)?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
     // Only re-run on mode changes, not on every selection.
@@ -162,35 +162,35 @@ export function Workspace() {
 
   return (
     <div className={`workspace ${narrow ? 'is-narrow' : ''}`}>
-      <header className="topbar">
-        <div className="row">
-          <button type="button" className="btn ghost" onClick={close}><ArrowLeft size={16} aria-hidden /> Projects</button>
-          <TitleInput value={project.name} onChange={(name) => setMeta({ name })} />
-          <span className={`save ${saveStatus}`} role="status">
-            {saveStatus === 'saved' ? 'Saved in this browser' : 'Not saved: storage is full or blocked. Export JSON now.'}
-          </span>
-        </div>
-        <div className="segmented" role="group" aria-label="Editing mode">
-          {MODES.map((m) => (
-            <button key={m.id} type="button" aria-pressed={mode === m.id} onClick={() => {
-              if (mode !== 'preview' && editorRef.current) scroll.current[mode] = editorRef.current.scrollTop;
-              setMode(m.id);
-            }}>{m.label}</button>
-          ))}
-        </div>
-        <div className="row">
-          <button type="button" className="icon-btn" aria-label="Undo" title="Undo" disabled={!canUndo} onClick={undo}><Undo2 size={18} aria-hidden /></button>
-          <button type="button" className="icon-btn" aria-label="Redo" title="Redo" disabled={!canRedo} onClick={redo}><Redo2 size={18} aria-hidden /></button>
-          <ThemeToggle />
-          <button type="button" className="btn export" aria-label="Export code" title="Export code" onClick={() => setExporting(true)}>
-            <Code size={16} aria-hidden /> <span className="export-label">Export code</span>
-          </button>
-          <button type="button" className="btn export" aria-label="Export JSON" title="Export JSON" onClick={() => downloadProject(project)}>
-            <Download size={16} aria-hidden /> <span className="export-label">Export JSON</span>
-          </button>
-        </div>
-      </header>
-      {narrow && (
+      {!full && (
+        <header className="topbar">
+          <div className="row">
+            <button type="button" className="btn ghost" onClick={close}><ArrowLeft size={16} aria-hidden /> Projects</button>
+            <TitleInput value={project.name} onChange={(name) => setMeta({ name })} />
+            {saveStatus === 'failed' && (
+              <span className="save failed" role="alert">Not saved: storage is full or blocked. Export JSON now.</span>
+            )}
+          </div>
+          <div className="segmented" role="group" aria-label="Editing mode">
+            {MODES.map((m) => (
+              <button key={m.id} type="button" aria-pressed={mode === m.id} onClick={() => {
+                if (editorRef.current) scroll.current[mode] = editorRef.current.scrollTop;
+                setMode(m.id);
+              }}>{m.label}</button>
+            ))}
+          </div>
+          <div className="row">
+            <button type="button" className="icon-btn" aria-label="Undo" title="Undo" disabled={!canUndo} onClick={undo}><Undo2 size={18} aria-hidden /></button>
+            <button type="button" className="icon-btn" aria-label="Redo" title="Redo" disabled={!canRedo} onClick={redo}><Redo2 size={18} aria-hidden /></button>
+            <ThemeToggle />
+            <Menu label="Export" trigger={{ text: 'Export', icon: Download, className: 'export' }} items={[
+              { label: 'Export code', icon: Code, run: () => setExporting(true) },
+              { label: 'Export JSON', icon: Download, run: () => downloadProject(project) },
+            ]} />
+          </div>
+        </header>
+      )}
+      {narrow && !full && (
         <div className="view-switch">
           <div className="segmented" role="group" aria-label="Visible panel">
             {(['layers', 'canvas', 'properties'] as const).map((v) => (
@@ -209,13 +209,16 @@ export function Workspace() {
                 </button>
               )}
               <LayersPanel />
+              <p className={`side-status ${saveStatus}`} role={saveStatus === 'saved' ? 'status' : undefined}>
+                {saveStatus === 'saved' ? 'Saved in this browser' : 'Not saved: storage is full or blocked.'}
+              </p>
             </section>
             <Resizer label="Resize layers panel" axis="x" value={left} min={240} max={460} onChange={setLeft} />
           </>
         ) : !narrow && !full && <Rail side="left" label="Layers" onExpand={() => toggle('left')} />}
         {showCentre && (
           <main className="centre">
-            {mode !== 'preview' && !full && (
+            {!full && (
               <>
                 <div ref={editorRef} className="editor" style={{ height: editorHeight }}>
                   {mode === 'form' ? <FormEditor /> : <VisualEditor />}
@@ -230,11 +233,14 @@ export function Workspace() {
           <>
             <Resizer label="Resize properties panel" axis="x" value={right} min={280} max={520} invert onChange={setRight} />
             <section className="side right" style={{ width: right }} aria-label="Properties">
-              {!narrow && (
-                <button type="button" className="icon-btn collapse" aria-label="Collapse properties panel" title="Collapse ( ] )" onClick={() => toggle('right')}>
-                  <PanelRightClose size={18} aria-hidden />
-                </button>
-              )}
+              <div className="side-head">
+                <h2>Properties</h2>
+                {!narrow && (
+                  <button type="button" className="icon-btn" aria-label="Collapse properties panel" title="Collapse ( ] )" onClick={() => toggle('right')}>
+                    <PanelRightClose size={18} aria-hidden />
+                  </button>
+                )}
+              </div>
               <Inspector />
             </section>
           </>

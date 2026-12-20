@@ -13,6 +13,11 @@ interface NavContextValue {
   activeId: string | null;
   /** Renders every mega/dropdown panel open. Used only by the accessibility audit. */
   auditOpen?: boolean;
+  /**
+   * Set by the editor's preview. Menus then stay open when a link is clicked or focus moves elsewhere, so edits made in
+   * the panels beside the preview show up in the open menu at once. Escape and the menu's own button still close it.
+   */
+  persistent?: boolean;
   /** Called instead of navigating: previews never leave the application. */
   onNavigate(item: Pick<NavItem, 'id' | 'label' | 'url' | 'linkType' | 'target'>): void;
 }
@@ -56,7 +61,7 @@ export function NavLink({
 }: {
   item: NavItem; className?: string; icons?: boolean; description?: boolean; children?: ReactNode; onFollow?: () => void;
 }) {
-  const { activeId, onNavigate } = useNav();
+  const { activeId, onNavigate, persistent } = useNav();
   const content = children ?? <ItemContent item={item} icons={icons} description={description} />;
   const active = activeId === item.id;
   const classes = `nv-link ${active ? 'is-active' : ''} ${className}`;
@@ -74,7 +79,7 @@ export function NavLink({
       onClick={(event) => {
         event.preventDefault();
         onNavigate(item);
-        onFollow?.();
+        if (!persistent) onFollow?.();
       }}
       onAuxClick={(event) => event.preventDefault()}
     >
@@ -94,9 +99,10 @@ const focusables = (root: Element) => Array.from(root.querySelectorAll<HTMLEleme
 export function useMenuBar() {
   const [openId, setOpenId] = useState<string | null>(null);
   const ref = useRef<HTMLElement>(null);
+  const { persistent } = useNav();
 
   useEffect(() => {
-    if (!openId) return;
+    if (!openId || persistent) return;
     const outside = (event: Event) => {
       if (!ref.current?.contains(event.target as Node)) setOpenId(null);
     };
@@ -106,7 +112,7 @@ export function useMenuBar() {
       document.removeEventListener('pointerdown', outside);
       document.removeEventListener('focusin', outside);
     };
-  }, [openId]);
+  }, [openId, persistent]);
 
   function onKeyDown(event: ReactKeyboardEvent) {
     const root = ref.current!;

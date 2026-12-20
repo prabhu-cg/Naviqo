@@ -95,7 +95,8 @@ test('V1.0 files import with an upgrade notice, damaged files are explained', as
     for (const l of [project.layout]) { delete l.iconPlacement; delete l.breakpoints; delete l.mega; }
     return JSON.stringify(project);
   });
-  await page.getByRole('button', { name: 'Import JSON' }).click();
+  await page.getByRole('button', { name: 'Backup & import' }).click();
+  await page.getByRole('menuitem', { name: 'Import JSON' }).click();
   await page.getByTestId('import-input').setInputFiles({ name: 'v1.json', mimeType: 'application/json', buffer: Buffer.from(v1) });
   await expect(page.getByText(/upgraded to schema 3/)).toBeVisible();
   const bad = JSON.stringify({ ...JSON.parse(v1), layout: { brand: 5 } });

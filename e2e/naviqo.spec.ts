@@ -44,14 +44,16 @@ test('build, persist, export and re-import a project', async ({ page }) => {
   await expect(preview(page).getByRole('link', { name: /Pricing/ })).toBeVisible();
 
   const download = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Export JSON' }).click();
+  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Export JSON' }).click();
   const file = await (await download).path();
   const exported = JSON.parse(readFileSync(file, 'utf8'));
   expect(exported).toMatchObject({ format: 'naviqo.project', schemaVersion: 3, app: '2.0.0' });
   expect(exported.project.schemaVersion).toBe(3);
 
   await page.getByRole('button', { name: 'Projects' }).click();
-  await page.getByRole('button', { name: 'Import JSON' }).click();
+  await page.getByRole('button', { name: 'Backup & import' }).click();
+  await page.getByRole('menuitem', { name: 'Import JSON' }).click();
   await page.getByTestId('import-input').setInputFiles(file);
   await page.getByRole('button', { name: 'Add project' }).click();
   await expect(preview(page).getByRole('link', { name: /Pricing/ })).toBeVisible();
@@ -60,7 +62,8 @@ test('build, persist, export and re-import a project', async ({ page }) => {
 });
 
 test('rejects an invalid import', async ({ page }) => {
-  await page.getByRole('button', { name: 'Import JSON' }).click();
+  await page.getByRole('button', { name: 'Backup & import' }).click();
+  await page.getByRole('menuitem', { name: 'Import JSON' }).click();
   await page.getByTestId('import-input').setInputFiles({ name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('{"schemaVersion":1}') });
   await expect(page.getByRole('alert')).toContainText('Import failed');
 });
@@ -194,6 +197,7 @@ test('app theme never recolours the previewed navigation', async ({ page }) => {
   const heading = preview(page).getByText('See it in action');
   const light = await heading.evaluate((el) => getComputedStyle(el).color);
   await page.getByRole('button', { name: 'Switch to dark theme' }).click();
-  await preview(page).getByRole('button', { name: 'Product' }).click();
+  // The menu stays open while the app around it changes.
+  await expect(heading).toBeVisible();
   await expect(heading).toHaveCSS('color', light);
 });

@@ -47,7 +47,7 @@ export function Stage({ project, viewport, label, height: HEIGHT = 620, width: c
       <div ref={frame} className="stage-frame" style={{ height: HEIGHT * scale }}>
         <div className={`stage nv-root shows-${shown}`} role="region" aria-label={label}
           style={{ ...tokenStyle(project.design), width, height: HEIGHT, transform: `scale(${scale})`, left: `calc(50% - ${(width * scale) / 2}px)` }}>
-          <NavContext.Provider value={{ activeId: clicked?.id ?? null, onNavigate: setClicked }}>
+          <NavContext.Provider value={{ activeId: clicked?.id ?? null, onNavigate: setClicked, persistent: true }}>
             <NavRenderer key={`${project.pattern}-${viewport}`} pattern={project.pattern} tree={project.tree} layout={project.layout} viewport={viewport} />
           </NavContext.Provider>
           <div className="fake-page" aria-hidden="true">
