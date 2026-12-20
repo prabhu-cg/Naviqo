@@ -364,3 +364,6 @@ h4 { margin: 8px 0 0; font-size: 12px; font-weight: 600; letter-spacing: 0; colo
 .mb-extra li { gap: 12px; min-height: 40px; }
 .mb-extra .mb-name { flex: 0 1 auto; }
 .mb-extra li > svg { flex: none; color: var(--muted-foreground); }
+
+.preview-title { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.preview-title h2 { margin: 0; }

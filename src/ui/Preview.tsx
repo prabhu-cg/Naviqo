@@ -19,7 +19,12 @@ export function Preview({ full, onToggleFull }: { full?: boolean; onToggleFull?:
   return (
     <div className="preview">
       <div className="preview-bar">
-        <h2>Live preview</h2>
+        <div className="preview-title">
+          <h2>Live preview</h2>
+          <span className="muted small-text">
+            {fallback ? `Phones use the ${project.layout.mobileVariant} menu` : PATTERN_LABELS[project.pattern]} · {previewWidth ?? VIEWPORT_WIDTHS[viewport]}px
+          </span>
+        </div>
         <div className="segmented" role="group" aria-label="Viewport">
           {VIEWPORTS.map((v) => {
             const Icon = ICONS[v];
@@ -30,9 +35,6 @@ export function Preview({ full, onToggleFull }: { full?: boolean; onToggleFull?:
             );
           })}
         </div>
-        <span className="muted small-text">
-          {fallback ? `Phones use the ${project.layout.mobileVariant} menu` : PATTERN_LABELS[project.pattern]} · {previewWidth ?? VIEWPORT_WIDTHS[viewport]}px
-        </span>
         <label className="width-control">
           <span>Width</span>
           <input type="range" min={MIN_PREVIEW_WIDTH} max={MAX_PREVIEW_WIDTH} step={10} value={previewWidth ?? VIEWPORT_WIDTHS[viewport]}
