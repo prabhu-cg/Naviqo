@@ -46,7 +46,7 @@ a.btn.primary { color: var(--primary-foreground); }
 .site-footer li a { display: inline-block; padding: 5px 0; color: var(--body); text-decoration: none; }
 .site-footer li a:hover { text-decoration: underline; }
 .social { display: flex; gap: 12px; grid-column: 1 / -1; }
-.copyright { grid-column: 1 / -1; padding-top: 24px; border-top: 1px solid var(--border); color: var(--muted-foreground); }
+.copyright { grid-column: 1 / -1; padding-top: 24px; border-top: 1px solid var(--border); color: var(--muted-foreground); text-align: center; }
 
 /* Bands */
 .band { padding: 96px 0; }
