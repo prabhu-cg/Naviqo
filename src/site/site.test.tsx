@@ -4,7 +4,7 @@ import { vi } from 'vitest';
 import { FEATURES as ENTITLEMENTS, type Feature as Entitlement } from '../config/entitlements';
 import { ContactForm, mailtoLink, validate } from './components/ContactForm';
 import { FEATURES } from './content/features';
-import { SITE } from './content/site';
+import { contactEmail } from './content/site';
 
 describe('feature availability matches the application', () => {
   it('only offers as free and available what the app grants for free', () => {
@@ -50,16 +50,16 @@ describe('contact form', () => {
     expect(open).toHaveBeenCalledOnce();
     const url = new URL(open.mock.calls[0][0]);
     expect(url.protocol).toBe('mailto:');
-    expect(url.pathname).toBe(SITE.email);
+    expect(url.pathname).toBe(contactEmail());
     expect(url.searchParams.get('subject')).toBe('Hello');
     expect(url.searchParams.get('body')).toContain('A question about menus.');
     expect(url.searchParams.get('body')).toContain('sam@example.com');
-    expect(screen.getByRole('status')).toHaveTextContent(SITE.email);
+    expect(screen.getByRole('status')).toHaveTextContent(contactEmail());
   });
 
   it('cannot be tricked into addressing another recipient', () => {
     const url = mailtoLink({ name: 'x', email: 'a@b.co', subject: 'hi&cc=evil@x.com', message: 'm\nBcc: evil@x.com' });
     expect(new URL(url).searchParams.get('cc')).toBeNull();
-    expect(url.split('?')[0]).toBe(`mailto:${SITE.email}`);
+    expect(url.split('?')[0]).toBe(`mailto:${contactEmail()}`);
   });
 });

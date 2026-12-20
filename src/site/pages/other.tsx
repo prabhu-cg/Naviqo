@@ -3,7 +3,6 @@ import { ComparisonTable, Faq, FinalCta, Plans } from '../components/blocks';
 import { ContactForm } from '../components/ContactForm';
 import { Band, Bullets, MoreLink, Routes, SectionHead, StartButton } from '../components/ui';
 import { ARTICLES, CATEGORIES } from '../content/articles';
-import { SITE } from '../content/site';
 
 export function Pricing() {
   return (
@@ -118,7 +117,7 @@ export function Contact() {
     <Band tone="desk" labelledBy="contact-h">
       <div className="contact">
         <SectionHead level={1} id="contact-h" title="Get in touch">
-          <p>Questions, feedback or a problem with the app. You can also write to <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
+          <p>Questions, feedback or a problem with the app.</p>
           <p className="small muted">What you send is used to reply to you. See the <Link to="/privacy/">Privacy Policy</Link>.</p>
         </SectionHead>
         <ContactForm />

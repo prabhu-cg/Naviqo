@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { SITE } from '../content/site';
+import { contactEmail } from '../content/site';
 
 type Values = { name: string; email: string; subject: string; message: string };
 const EMPTY: Values = { name: '', email: '', subject: '', message: '' };
@@ -15,7 +15,7 @@ export function validate(v: Values): Partial<Values> {
 }
 
 /** The address and body of the email the form opens in the visitor's own mail app. */
-export function mailtoLink(v: Values, to: string = SITE.email): string {
+export function mailtoLink(v: Values, to: string = contactEmail()): string {
   const body = `${v.message.trim()}\n\n${v.name.trim()}\n${v.email.trim()}`;
   return `mailto:${to}?subject=${encodeURIComponent(v.subject.trim())}&body=${encodeURIComponent(body)}`;
 }
@@ -63,7 +63,7 @@ export function ContactForm({ open = (url: string) => window.location.assign(url
         {opened && (
           <p className="notice ok">
             Your email app should have opened with the message ready to send. If nothing happened, email us at{' '}
-            <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
+            <a href={`mailto:${contactEmail()}`}>{contactEmail()}</a>.
           </p>
         )}
       </div>

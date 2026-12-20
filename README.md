@@ -57,7 +57,7 @@ Copy `.env.example` to `.env.local`, or set these in your host's build settings.
 
 ### Contact form
 
-The form checks the fields and then opens the visitor's own email app (`mailto:`) with the message ready, addressed to the email in `src/site/content/site.ts` (`SITE.email`). Nothing is stored or sent by the site itself. To use a form service later, replace the `open` step in `src/site/components/ContactForm.tsx` with a `POST`; it must then validate, rate-limit and filter spam itself.
+The form checks the fields and then opens the visitor's own email app (`mailto:`) with the message ready, addressed to the email set in `src/site/content/site.ts` (`contactEmail`, kept in two pieces so it is not in the pre-rendered HTML; this deters simple scrapers only). Nothing is stored or sent by the site itself. To use a form service later, replace the `open` step in `src/site/components/ContactForm.tsx` with a `POST`; it must then validate, rate-limit and filter spam itself.
 
 ## Editing website content
 
