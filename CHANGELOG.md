@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.0.0 — Delivery platform (phase 1: everything that runs in the browser)
+
+**Added**
+- **Code export** (Pro, open to everyone during the Pro preview). HTML, CSS and JavaScript; React components with TypeScript; or structured JSON. Choose the saved variation, wide screens and/or phones, design tokens as CSS variables or fixed values, and embedded SVG icons or none. Files are checked before download (valid JSON and script, balanced CSS and TypeScript, unique IDs, `aria-controls` targets, safe links, labelled landmarks and buttons, no inline handlers) and delivered as a ZIP.
+- **Industry templates:** corporate, editorial, portfolio and enterprise, alongside the existing five. **Your own templates:** save any project as a template, share templates as versioned JSON (`naviqo.template`).
+- **Design tokens:** export and import the look of a project as `naviqo.tokens` JSON (colour, typography, spacing, border, states, motion, header, icons, breakpoints), independent of navigation content. A local library of saved design systems.
+- **Version history:** named versions plus automatic snapshots when a project is closed; compare any version with the current project in words; restore (the replaced state is kept first, and restore can be undone).
+- **Navigation health:** a 0–100 score from named rules in six areas (hierarchy, label clarity, links, content grouping, responsive complexity, accessibility), with the rules that cost points listed, per-rule detail, a pattern comparison table and a history of readings.
+- **Project organisation:** search by name, description, tags and menu labels; tags; duplicate; archive and restore from archive.
+
+**Changed**
+- Schema version 3 adds `archived` and `tags` to projects. Schema 1 and 2 projects upgrade automatically (`MIGRATIONS[2]`) and are not rewritten until you save.
+- The Pro list now separates features open during the preview from those that still need a server.
+- `package.json` and exported files report app version 2.0.0.
+
+**Not in this release (they need accounts, a server and billing)**
+- Shareable previews, website URL analysis, optional AI, server-side Pro enforcement and collaboration. See `docs/V2.0-phase-2-plan.md`.
+
 ## 1.1.0 — Advanced Designer
 
 **Added**

@@ -1,9 +1,12 @@
-import { Archive, Download, FileUp, FolderOpen, Globe, LayoutTemplate, Plus, Trash2 } from 'lucide-react';
-import { useEffect, useState, type FormEvent } from 'react';
+import { Archive, ArchiveRestore, Copy, Download, FileUp, FolderOpen, Globe, LayoutTemplate, Plus, Search, Trash2, Upload } from 'lucide-react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { hasFeature, isProPreview } from '../config/entitlements';
+import { visibleProjects } from '../model/search';
+import { deleteTemplate, inspectTemplateFile, loadTemplates, projectFromCustomTemplate, saveTemplates, serialiseTemplates, type CustomTemplate } from '../templates/custom';
 import { projectFromTemplate, TEMPLATES } from '../model/templates';
 import { countDescendants } from '../model/tree';
 import { PATTERN_LABELS, PATTERNS, type NavItem, type Pattern, type Project } from '../model/types';
-import { downloadBackup, downloadProject } from '../persistence/transfer';
+import { downloadBackup, downloadProject, saveFile } from '../persistence/transfer';
 import { useStore } from '../state/store';
 import { ConfirmDialog, Field } from './common';
 import { Drawer } from './Drawer';
@@ -38,16 +41,34 @@ function editedText(iso: string) {
 
 function CreateDrawer({ initial, onClose }: { initial: string; onClose(): void }) {
   const open = useStore((s) => s.open);
-  const templateFor = (id: string) => TEMPLATES.find((t) => t.id === id)!;
+  const [custom, setCustom] = useState(() => loadTemplates());
+  const builtIn = (id: string) => TEMPLATES.find((t) => t.id === id);
+  const advancedOk = hasFeature('advancedTemplates');
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [templateId, setTemplateId] = useState(initial);
-  const [pattern, setPattern] = useState<Pattern>(templateFor(initial).pattern);
+  const [pattern, setPattern] = useState<Pattern>(builtIn(initial)?.pattern ?? 'horizontal');
+  const [message, setMessage] = useState('');
+  const picked: CustomTemplate | undefined = custom.templates.find((t) => t.id === templateId);
 
   function create(event: FormEvent) {
     event.preventDefault();
-    open(projectFromTemplate(templateId, { name, description, pattern }));
+    const input = { name, description, pattern };
+    open(picked ? projectFromCustomTemplate(picked, input) : projectFromTemplate(templateId, input));
   }
+
+  async function importFile(file: File | undefined) {
+    if (!file) return;
+    const report = inspectTemplateFile(await file.text());
+    if (report.fileError) return setMessage(`Import failed. ${report.fileError}`);
+    const ok = report.templates.length > 0 && saveTemplates(report.templates);
+    setCustom(loadTemplates());
+    setMessage(ok
+      ? `Added ${report.templates.length} template${report.templates.length === 1 ? '' : 's'}.${report.problems.length ? ` ${report.problems.length} could not be read: ${report.problems.join(' ')}` : ''}`
+      : report.templates.length ? 'The templates could not be saved: storage is full, blocked, or you have reached the limit of 50.' : `Nothing was added. ${report.problems.join(' ')}`);
+  }
+
+  const choose = (id: string, p: Pattern) => { setTemplateId(id); setPattern(p); };
 
   return (
     <Drawer title="New project" onClose={onClose} footer={
@@ -64,14 +85,47 @@ function CreateDrawer({ initial, onClose }: { initial: string; onClose(): void }
         <fieldset>
           <legend>Start from</legend>
           <div className="choices">
-            {TEMPLATES.map((t) => (
-              <label key={t.id} className={`choice ${templateId === t.id ? 'is-picked' : ''}`}>
-                <input type="radio" name="template" value={t.id} checked={templateId === t.id}
-                  onChange={() => { setTemplateId(t.id); setPattern(t.pattern); }} />
-                <span><strong>{t.name}</strong><small>{t.summary}</small></span>
-              </label>
-            ))}
+            {TEMPLATES.map((t) => {
+              const locked = t.tier === 'advanced' && !advancedOk;
+              return (
+                <label key={t.id} className={`choice ${templateId === t.id ? 'is-picked' : ''}`}>
+                  <input type="radio" name="template" value={t.id} checked={templateId === t.id} disabled={locked} onChange={() => choose(t.id, t.pattern)} />
+                  <span>
+                    <strong>{t.name}{t.tier === 'advanced' && <span className="pro-tag">{locked ? 'Pro' : isProPreview('advancedTemplates') ? 'Pro preview' : 'Pro'}</span>}</strong>
+                    <small>{t.summary}</small>
+                  </span>
+                </label>
+              );
+            })}
           </div>
+        </fieldset>
+        <fieldset>
+          <legend>Your templates</legend>
+          {!hasFeature('customTemplates') ? (
+            <p className="hint">Saving your own templates is part of Pro.</p>
+          ) : (
+            <>
+              {custom.templates.length === 0 && <p className="hint">None yet. Save one from a project's Project tab, or import a template file.</p>}
+              <div className="choices">
+                {custom.templates.map((t) => (
+                  <div key={t.id} className="choice-row">
+                    <label className={`choice ${templateId === t.id ? 'is-picked' : ''}`}>
+                      <input type="radio" name="template" value={t.id} checked={templateId === t.id} onChange={() => choose(t.id, t.pattern)} />
+                      <span><strong>{t.name}</strong><small>{t.summary || PATTERN_LABELS[t.pattern]}</small></span>
+                    </label>
+                    <button type="button" className="icon-btn" aria-label={`Download ${t.name}`} onClick={() => saveFile(serialiseTemplates([t]), `${t.name.replace(/[^a-z0-9]+/gi, '-').toLowerCase() || 'template'}.naviqo-template.json`, 'application/json')}><Download size={14} aria-hidden /></button>
+                    <button type="button" className="icon-btn" aria-label={`Delete template ${t.name}`} onClick={() => { deleteTemplate(t.id); if (templateId === t.id) choose('blank', 'horizontal'); setCustom(loadTemplates()); }}><Trash2 size={14} aria-hidden /></button>
+                  </div>
+                ))}
+              </div>
+              <label className="btn small file-btn">
+                <Upload size={14} aria-hidden /> Import template file
+                <input type="file" accept=".json,application/json" data-testid="template-input" onChange={(e) => { void importFile(e.target.files?.[0]); e.target.value = ''; }} />
+              </label>
+              {custom.problems.length > 0 && <p className="hint error">{custom.problems.join(' ')}</p>}
+              <div role="status">{message && <p className={`notice ${message.startsWith('Import failed') ? 'error' : ''}`}>{message}</p>}</div>
+            </>
+          )}
         </fieldset>
         <Field label="Navigation pattern">
           {(id) => (
@@ -87,7 +141,7 @@ function CreateDrawer({ initial, onClose }: { initial: string; onClose(): void }
 
 export function Dashboard() {
   const projects = useStore((s) => s.projects);
-  const { open, removeProject } = useStore.getState();
+  const { open, removeProject, duplicateProject, archiveProject } = useStore.getState();
   // The website links here as /app/?template=<id> to start from a particular example.
   const [creating, setCreating] = useState<string | null>(() => {
     const id = new URLSearchParams(window.location.search).get('template');
@@ -98,7 +152,10 @@ export function Dashboard() {
   }, []);
   const [importing, setImporting] = useState(false);
   const [doomed, setDoomed] = useState<Project | null>(null);
-  const recent = [...projects].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  const [query, setQuery] = useState('');
+  const [showArchived, setShowArchived] = useState(false);
+  const recent = useMemo(() => visibleProjects(projects, { query, archived: showArchived }), [projects, query, showArchived]);
+  const archivedCount = projects.filter((p) => p.archived).length;
 
   return (
     <div className="shell">
@@ -125,8 +182,19 @@ export function Dashboard() {
               <button type="button" className="btn primary" onClick={() => setCreating('blank')}><Plus size={16} aria-hidden /> New project</button>
             </div>
           </header>
+          {projects.length > 0 && (
+            <div className="row wrap project-tools">
+              <div className="search-field">
+                <Search size={16} aria-hidden />
+                <input type="search" aria-label="Search projects" placeholder="Search names, tags and menu items" value={query} onChange={(e) => setQuery(e.target.value)} />
+              </div>
+              {(archivedCount > 0 || showArchived) && (
+                <label className="check"><input type="checkbox" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} /> Show archived ({archivedCount})</label>
+              )}
+            </div>
+          )}
           {recent.length === 0 ? (
-            <p className="empty-block">No projects yet. Start with a blank one, or open an example below and change it to suit you.</p>
+            <p className="empty-block">{projects.length === 0 ? 'No projects yet. Start with a blank one, or open an example below and change it to suit you.' : query ? `No ${showArchived ? 'archived ' : ''}projects match “${query}”.` : showArchived ? 'No archived projects.' : 'Every project is archived. Tick “Show archived” to see them.'}</p>
           ) : (
             <ul className="projects">
               {recent.map((p) => (
@@ -134,11 +202,16 @@ export function Dashboard() {
                   <div className="project-top">
                     <h2><button type="button" className="stretched" onClick={() => open(p)}>{p.name}</button></h2>
                     <Menu label={`Actions for ${p.name}`} items={[
+                      { label: 'Duplicate', icon: Copy, run: () => duplicateProject(p.id) },
+                      p.archived
+                        ? { label: 'Restore from archive', icon: ArchiveRestore, run: () => archiveProject(p.id, false) }
+                        : { label: 'Archive', icon: Archive, run: () => archiveProject(p.id, true) },
                       { label: 'Export JSON', icon: Download, run: () => downloadProject(p) },
                       { label: 'Delete project', icon: Trash2, danger: true, run: () => setDoomed(p) },
                     ]} />
                   </div>
                   <p>{p.description || PATTERN_LABELS[p.pattern]}</p>
+                  {p.tags.length > 0 && <p className="tags">{p.tags.map((t) => <button key={t} type="button" className="tag" onClick={() => setQuery(t)} aria-label={`Search for tag ${t}`}>{t}</button>)}</p>}
                   <p className="project-meta">
                     <span>{plural(itemCount(p.tree))}</span>
                     <span className={Date.now() - new Date(p.updatedAt).getTime() < DAY ? 'recent' : ''}>{editedText(p.updatedAt)}</span>
@@ -158,7 +231,7 @@ export function Dashboard() {
                   <h3>{t.name}</h3>
                   <p>{t.summary}</p>
                 </div>
-                <span>{PATTERN_LABELS[t.pattern]}</span>
+                <span>{PATTERN_LABELS[t.pattern]}{t.tier === 'advanced' && <span className="pro-tag">{isProPreview('advancedTemplates') ? 'Pro preview' : 'Pro'}</span>}</span>
                 <button type="button" className="btn small" aria-label={`Use ${t.name}`} onClick={() => setCreating(t.id)}>Use</button>
               </li>
             ))}

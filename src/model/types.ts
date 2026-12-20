@@ -1,7 +1,7 @@
 /** Versioned JSON model shared by every editor, renderer and persistence layer. */
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 /** Application version written into exported files. */
-export const APP_VERSION = '1.1.0';
+export const APP_VERSION = '2.0.0';
 
 export const PATTERNS = ['horizontal', 'mega', 'sidebar', 'mobile'] as const;
 export type Pattern = (typeof PATTERNS)[number];
@@ -197,6 +197,10 @@ export interface Project {
   layout: LayoutSettings;
   variations: Variation[];
   activeVariationId: string | null;
+  /** V2.0: archived projects are hidden from the main list but never deleted. */
+  archived: boolean;
+  /** V2.0: short labels for finding projects again. */
+  tags: string[];
   createdAt: string;
   updatedAt: string;
 }

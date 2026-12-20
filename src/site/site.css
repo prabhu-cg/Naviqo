@@ -111,6 +111,7 @@ figcaption { margin-top: 8px; font-size: 14px; color: var(--muted-foreground); }
 .tag { display: inline-block; vertical-align: 2px; margin-left: 4px; padding: 0 9px; border: 1px solid var(--border-strong); border-radius: var(--radius-pill); font-family: var(--font-sans); font-size: 12px; font-weight: 600; line-height: 20px; color: var(--body); white-space: nowrap; }
 .tag.available { background: var(--accent); border-color: var(--primary); }
 .tag.planned { border-style: dashed; }
+.tag.preview { background: var(--accent); border-color: var(--primary); border-style: double; border-width: 3px; padding: 0 7px; }
 
 .plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
 .plan { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 32px; background: var(--background); border: 1px solid var(--border-strong); border-radius: var(--radius-card); }

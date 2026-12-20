@@ -132,15 +132,15 @@ export function Home() {
 
       <Band tone="desk" labelledBy="insights-h">
         <SectionHead id="insights-h" title="Find the gaps before your users do.">
-          <p>Basic checks are in the app today. A fuller navigation health report is planned for Pro.</p>
+          <p>Basic checks are free. A detailed, explainable health report is in Pro preview, open to everyone for now.</p>
         </SectionHead>
         <div className="insights">
           <Shot name="checks" caption="Basic checks, available now in Free." />
           <div className="stack ticks" data-reveal>
             <h3>Checked today <Tag status="available">Free</Tag></h3>
             <Bullets check items={['Empty labels', 'Duplicate labels among neighbours', 'Excessive nesting and too many primary items', 'Missing, placeholder and unsafe links', 'Theme colour contrast and small text']} />
-            <h3>Advanced analysis <Tag status="soon">Coming soon in Pro</Tag></h3>
-            <Bullets items={['Duplicate destinations', 'Inconsistent hierarchy', 'Long labels', 'Mobile complexity', 'Keyboard accessibility and focus visibility', 'Touch target sizes']} />
+            <h3>Health report <Tag status="preview">Pro preview</Tag></h3>
+            <Bullets items={['A score you can trace to named rules', 'Duplicate destinations', 'Vague and long labels', 'Items that may sit in the wrong section', 'Phone taps and complexity', 'Health readings over time']} />
             <p className="small muted">Naviqo does not audit your live website, and automated checks do not replace testing with people.</p>
           </div>
         </div>

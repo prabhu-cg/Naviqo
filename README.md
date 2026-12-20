@@ -11,7 +11,7 @@ This repository holds two things that share design tokens, renderers and the rul
 | Marketing website | `/` | `src/site/` |
 | Application | `/app/` | `src/` (entry `app/index.html`) |
 
-V1.1 is preview-only: it does not export HTML, CSS or React code. See [CHANGELOG.md](CHANGELOG.md) and [docs/V1.1.md](docs/V1.1.md).
+V2.0 (phase 1) adds code export, templates, design tokens, version history and a health score, all in the browser. Shareable previews, website analysis and AI are planned and need a server. See [CHANGELOG.md](CHANGELOG.md), [docs/V2.0.md](docs/V2.0.md) and [docs/V2.0-phase-2-plan.md](docs/V2.0-phase-2-plan.md).
 
 ## Features
 
@@ -19,6 +19,7 @@ V1.1 is preview-only: it does not export HTML, CSS or React code. See [CHANGELOG
 - **Two editors on one model:** a Form editor and a Visual board, plus a layers panel, all updating the live preview immediately.
 - **Live preview:** desktop (1120px), tablet (768px) and mobile (375px), running the real renderers. Links never navigate away.
 - **Six themes** with colour, type, spacing, radius, border and shadow controls.
+- **V2.0 Delivery platform (phase 1):** code export as HTML/CSS/JS, React + TypeScript or JSON (validated, downloaded as a ZIP); eight starting templates (four of them industry-specific) plus your own saved templates; design token files and saved design systems; version history with comparison and restore; an explainable navigation health score; project search, tags, duplicate and archive. Details in [docs/V2.0.md](docs/V2.0.md).
 - **V1.1 Advanced Designer:** a visual mega menu builder (2–4 columns, column widths, drag-and-drop grouping, featured links, image cards, banners, calls to action); a full appearance editor (typography, colour, spacing, borders, shadows, hover/focus/active states, transitions, header height and position, custom breakpoints); five one-click visual styles and twelve saved variations per project; a searchable icon library and local image upload; an accessibility audit that explains each problem and its fix; versioned JSON import/export, whole-library backup and restore. Details in [docs/V1.1.md](docs/V1.1.md).
 - **Navigation Intelligence:** rule-based pattern suggestions, side-by-side comparison, twelve saved variations per project and five one-click visual styles.
 - **Accessibility audit**, JSON import/export and backup, autosave, undo/redo.
@@ -108,7 +109,7 @@ On a project sub-path, `robots.txt` is not at the domain root, so crawlers will 
 
 ## Testing checklist
 
-Automated (`npm test`, `npm run test:e2e`; 210 unit and 35 end-to-end tests at V1.1): app behaviour, V1.1 features, V1.0 compatibility and migration, large hierarchies, responsive breakpoints, imports and backups; every website page pre-rendered with unique metadata and no console errors; internal links and anchors; axe scan with no serious violations in light and dark; no sideways scroll at 360px and 768px; mobile menu by keyboard; app links and templates; contact form validation and mailto link; feature availability matching the app.
+Automated (`npm test`, `npm run test:e2e`; 379 unit and 38 end-to-end tests at V2.0): app behaviour, V1.1 features, V1.0 compatibility and migration, large hierarchies, responsive breakpoints, imports and backups; every website page pre-rendered with unique metadata and no console errors; internal links and anchors; axe scan with no serious violations in light and dark; no sideways scroll at 360px and 768px; mobile menu by keyboard; app links and templates; contact form validation and mailto link; feature availability matching the app.
 
 By hand, before launch:
 
@@ -149,7 +150,7 @@ Data flows one way: an editor calls a store action, the action produces a new `P
 
 ### Data model
 
-Defined in `src/model/types.ts`. A `Project` has `schemaVersion`, ID, name, description, pattern, `tree` of `NavItem`s (unlimited nesting in the type), `design`, `layout`, `variations` and timestamps. A `Variation` holds only pattern, design and layout, so saving or applying one cannot change your content. Schema 2 (V1.1) added `layout.mega`, `layout.iconPlacement`, `layout.breakpoints` and the extra design tokens; schema-1 files are upgraded on the way in (`MIGRATIONS[1]`).
+Defined in `src/model/types.ts`. A `Project` has `schemaVersion`, ID, name, description, pattern, `tree` of `NavItem`s (unlimited nesting in the type), `design`, `layout`, `variations` and timestamps. A `Variation` holds only pattern, design and layout, so saving or applying one cannot change your content. Schema 3 (V2.0) added `archived` and `tags` (`MIGRATIONS[2]`). Schema 2 (V1.1) added `layout.mega`, `layout.iconPlacement`, `layout.breakpoints` and the extra design tokens; schema-1 files are upgraded on the way in (`MIGRATIONS[1]`).
 
 To change the schema: bump `SCHEMA_VERSION` and add a step to `MIGRATIONS` in `src/model/schema.ts`.
 

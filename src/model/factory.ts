@@ -83,6 +83,8 @@ export function createProject(input: {
     layout: { ...defaultLayout(), ...input.layout },
     variations: [],
     activeVariationId: null,
+    archived: false,
+    tags: [],
     createdAt: now,
     updatedAt: now,
   };

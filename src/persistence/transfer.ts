@@ -103,14 +103,17 @@ export function importProject(text: string): ParseResult {
 
 const fileSafe = (name: string, fallback: string) => name.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase() || fallback;
 
-function download(text: string, filename: string) {
-  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+/** Hands a file to the browser as a download. */
+export function saveFile(data: BlobPart, filename: string, type = 'application/octet-stream') {
+  const url = URL.createObjectURL(new Blob([data], { type }));
   const a = document.createElement('a');
   a.href = url;
   a.download = filename;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 0);
 }
+
+const download = (text: string, filename: string) => saveFile(text, filename, 'application/json');
 
 export const downloadProject = (project: Project) => download(serialiseProject(project), `${fileSafe(project.name, 'navigation')}.naviqo.json`);
 export const downloadBackup = (projects: Project[]) =>

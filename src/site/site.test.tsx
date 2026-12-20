@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
-import { FEATURES as ENTITLEMENTS, type Feature as Entitlement } from '../config/entitlements';
+import { FEATURES as ENTITLEMENTS, isProPreview, type Feature as Entitlement } from '../config/entitlements';
 import { ContactForm, mailtoLink, validate } from './components/ContactForm';
 import { FEATURES } from './content/features';
 import { contactEmail } from './content/site';
@@ -10,6 +10,13 @@ describe('feature availability matches the application', () => {
   it('only offers as free and available what the app grants for free', () => {
     for (const f of FEATURES.filter((x) => x.entitlement)) {
       expect(ENTITLEMENTS[f.entitlement as Entitlement], f.name).toBe(f.plan);
+    }
+  });
+
+  it('only labels a feature a Pro preview if the application really opens it', () => {
+    for (const f of FEATURES.filter((x) => x.entitlement)) {
+      const open = isProPreview(f.entitlement as Entitlement);
+      expect(f.status === 'preview', f.name).toBe(open);
     }
   });
 

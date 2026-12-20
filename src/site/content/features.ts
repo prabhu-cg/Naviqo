@@ -3,7 +3,7 @@
  * Edit this file when a release ships; pages and the pricing table follow.
  */
 export type Plan = 'free' | 'pro';
-export type Status = 'available' | 'soon' | 'planned';
+export type Status = 'available' | 'preview' | 'soon' | 'planned';
 
 export interface Feature {
   name: string;
@@ -29,20 +29,26 @@ export const FEATURES: Feature[] = [
   { name: 'Full accessibility audit', plan: 'free', status: 'available', release: '1.1', entitlement: 'fullAccessibilityAudit' },
   { name: 'Project backup and restore', plan: 'free', status: 'available', release: '1.1' },
   { name: 'Projects saved in your browser', plan: 'free', status: 'available', release: '1.0', entitlement: 'localPersistence' },
+  { name: 'Design token files (import and export)', plan: 'free', status: 'available', release: '2.0', entitlement: 'designTokenFiles' },
+  { name: 'Project search, tags, duplicate and archive', plan: 'free', status: 'available', release: '2.0', entitlement: 'projectOrganisation' },
 
   { name: 'More saved variations (fair-use policy)', plan: 'pro', status: 'soon', release: '1.1', entitlement: 'unlimitedVariations' },
-  { name: 'Detailed navigation health reports', plan: 'pro', status: 'soon', release: '1.1', entitlement: 'healthReports' },
+  { name: 'Detailed navigation health reports', plan: 'pro', status: 'preview', release: '2.0', entitlement: 'healthReports' },
   { name: 'Advanced navigation recommendations', plan: 'pro', status: 'planned', release: '2.0', entitlement: 'advancedRecommendations' },
   { name: 'Advanced accessibility guidance', plan: 'pro', status: 'planned', release: '2.0' },
   { name: 'Advanced responsive settings', plan: 'pro', status: 'planned', release: '2.0' },
-  { name: 'Advanced templates and project workflows', plan: 'pro', status: 'planned', release: '2.0' },
-  { name: 'HTML, CSS, JavaScript and React export', plan: 'pro', status: 'planned', release: '2.0', entitlement: 'codeExport' },
-  { name: 'Shareable previews', plan: 'pro', status: 'planned', release: '2.0' },
+  { name: 'Industry templates', plan: 'pro', status: 'preview', release: '2.0', entitlement: 'advancedTemplates' },
+  { name: 'Save and share your own templates', plan: 'pro', status: 'preview', release: '2.0', entitlement: 'customTemplates' },
+  { name: 'Saved design systems', plan: 'pro', status: 'preview', release: '2.0', entitlement: 'designSystems' },
+  { name: 'HTML, CSS, JavaScript and React export', plan: 'pro', status: 'preview', release: '2.0', entitlement: 'codeExport' },
+  { name: 'Version history and restore', plan: 'pro', status: 'preview', release: '2.0', entitlement: 'versionHistory' },
+  { name: 'Shareable previews', plan: 'pro', status: 'planned', release: '2.0', entitlement: 'sharePreviews' },
   { name: 'Website URL analysis', plan: 'pro', status: 'planned', release: '2.0', entitlement: 'urlAnalysis' },
-  { name: 'Version history', plan: 'pro', status: 'planned', release: '2.0' },
 ];
 
-export const STATUS_LABELS: Record<Status, string> = { available: 'Available', soon: 'Coming soon', planned: 'Planned' };
+export const STATUS_LABELS: Record<Status, string> = { available: 'Available', preview: 'Pro preview', soon: 'Coming soon', planned: 'Planned' };
 
 export const statusLabel = (f: Feature) =>
-  f.status === 'available' ? `Available in ${f.plan === 'free' ? 'Free' : 'Pro'}` : `${STATUS_LABELS[f.status]} in Pro`;
+  f.status === 'available' ? `Available in ${f.plan === 'free' ? 'Free' : 'Pro'}`
+    : f.status === 'preview' ? 'Pro preview: open to everyone for now'
+      : `${STATUS_LABELS[f.status]} in Pro`;

@@ -418,10 +418,10 @@ describe('import, backup and restore in the application', () => {
     const user = dashboard();
     await upload(user, JSON.stringify(v1Project('business')));
     const report = await screen.findByRole('list', { name: 'Import report' });
-    expect(within(report).getByText(/upgraded to schema 2/)).toBeInTheDocument();
+    expect(within(report).getByText(/upgraded to schema 3/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Add project' }));
     expect(state().project!.name).toBe('Small business site');
-    expect(state().project!.schemaVersion).toBe(2);
+    expect(state().project!.schemaVersion).toBe(3);
   });
 
   it('explains what is wrong with a damaged file and adds nothing', async () => {

@@ -21,7 +21,7 @@ describe('V1.0 compatibility', () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.migratedFrom).toBe(1);
-    expect(result.warnings[0]).toMatch(/upgraded to schema 2/);
+    expect(result.warnings[0]).toMatch(/upgraded to schema 3/);
     expect(result.project.schemaVersion).toBe(SCHEMA_VERSION);
     expect(result.project.layout.mega.widths).toEqual([1, 1, 1, 1]);
     expect(result.project.layout.breakpoints).toEqual({ tablet: 1024, mobile: 640 });

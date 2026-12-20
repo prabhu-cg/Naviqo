@@ -1,0 +1,19 @@
+
+/* Page behaviour. The editor previews inside a frame; on a real page the menu needs these. */
+.nv-root [hidden] { display: none !important; }
+.nv-overlay { position: fixed; }
+.nv-sidebar { position: sticky; top: 0; height: 100vh; box-sizing: border-box; }
+.nv-column.nv-wide { grid-column: 1 / -1; }
+
+/* Collapsed sidebar rail */
+.nv-initial { display: none; font-weight: 700; }
+.nv-sidebar.is-rail .nv-initial { display: inline; }
+.nv-sidebar.is-rail .nv-text,
+.nv-sidebar.is-rail .nv-brand,
+.nv-sidebar.is-rail .nv-branch,
+.nv-sidebar.is-rail .nv-chevron,
+.nv-sidebar.is-rail .nv-trigger > svg:last-child,
+.nv-sidebar.is-rail .nv-badge { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.nv-sidebar.is-rail .nv-side-head { justify-content: center; }
+.nv-sidebar:not(.is-rail) .nv-when-rail,
+.nv-sidebar.is-rail .nv-when-open { display: none; }

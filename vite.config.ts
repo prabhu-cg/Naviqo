@@ -12,6 +12,8 @@ export default defineConfig(({ isSsrBuild }) => ({
     environment: 'jsdom',
     globals: true,
     setupFiles: './src/test/setup.ts',
+    // Code export reads stylesheets as text (?raw); the test runner would otherwise replace them with nothing.
+    css: { include: [/\.css\?raw$/] },
     include: ['src/**/*.test.{ts,tsx}'],
   },
 }));

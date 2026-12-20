@@ -73,4 +73,13 @@ export const ARTICLES: Article[] = [
       { heading: 'Not included', paragraphs: ['There is no code export, account, cloud sync, shareable link or AI feature in this release.'] },
     ],
   },
+  {
+    slug: 'naviqo-2-0', category: 'Product updates', title: 'What is in Naviqo 2.0',
+    summary: 'Code export, templates, design tokens, version history and a health score you can trace, and what still needs a server.',
+    sections: [
+      { heading: 'New in the browser', list: ['Export code as HTML, CSS and JavaScript, as React components, or as JSON, checked before download.', 'Four more industry templates and your own saved templates, shared as versioned JSON.', 'Design tokens as a file, separate from your menu content.', 'Version history with restore and a plain-language comparison.', 'A navigation health score that shows which rules cost points.', 'Project search, tags, duplicate and archive.'] },
+      { heading: 'Pro preview', paragraphs: ['Pro cannot be bought yet. Until it can, the Pro features that run entirely in your browser are open to everyone. Features that need a server, such as shareable links, website URL analysis and AI, are not available yet.'] },
+      { heading: 'Still your data', paragraphs: ['Projects, versions and templates stay in your browser. Nothing is uploaded. Exporting code creates files on your device.'] },
+    ],
+  },
 ];

@@ -9,6 +9,8 @@ import type { Banner, Breakpoints, Cta, DesignTokens, LayoutSettings, MegaSettin
 import { applyPresetTo, findPreset } from '../theme/presets';
 import { addRestorePoint, loadLibrary, saveProject, deleteProject as removeStored, setLastProject } from '../persistence/storage';
 import type { Recommendation } from '../recommend/engine';
+import { applyTokens, type TokenSet } from '../design/tokens';
+import { autoSnapshot } from '../history/versions';
 
 export type EditorMode = 'form' | 'visual' | 'preview';
 export type SaveStatus = 'saved' | 'failed';
@@ -53,7 +55,14 @@ interface State {
   requestDelete(id: string | null): void;
   confirmDelete(): void;
 
-  setMeta(patch: Partial<Pick<Project, 'name' | 'description' | 'pattern'>>): void;
+  setMeta(patch: Partial<Pick<Project, 'name' | 'description' | 'pattern' | 'tags'>>): void;
+  /** Copies a project (not opened). Returns the new project's ID. */
+  duplicateProject(id: string): string | null;
+  archiveProject(id: string, archived: boolean): void;
+  /** Applies a design token file's look to the open project. Navigation content is untouched. */
+  applyDesignTokens(set: TokenSet): void;
+  /** Replaces the open project's content with a restored version, as one undoable step. */
+  restoreProject(project: Project): void;
   setTheme(themeId: ThemeId): void;
   setToken<K extends keyof DesignTokens>(key: K, value: DesignTokens[K]): void;
   setLayout(patch: Partial<LayoutSettings>): void;
@@ -168,6 +177,8 @@ export const useStore = create<State>()((set, get) => {
       persist(project);
     },
     close() {
+      const open = get().project;
+      if (open) autoSnapshot(open);
       setLastProject(null);
       set({ ...fresh, project: null });
     },
@@ -246,6 +257,25 @@ export const useStore = create<State>()((set, get) => {
 
     setMeta: (patch) =>
       commit((p) => ({ ...p, ...patch, ...(patch.pattern ? { activeVariationId: null } : {}) }), `meta:${Object.keys(patch).join()}`),
+    duplicateProject(id) {
+      const source = get().projects.find((p) => p.id === id);
+      if (!source) return null;
+      const now = new Date().toISOString();
+      const copy: Project = { ...structuredClone(source), id: newId('project'), name: `Copy of ${source.name}`.slice(0, 120), archived: false, createdAt: now, updatedAt: now };
+      persist(copy);
+      setLastProject(get().project?.id ?? null);
+      return copy.id;
+    },
+    archiveProject(id, archived) {
+      const source = get().projects.find((p) => p.id === id);
+      if (!source || source.archived === archived) return;
+      const next = { ...source, archived, updatedAt: new Date().toISOString() };
+      persist(next);
+      if (get().project?.id === id) set({ project: next });
+      else setLastProject(get().project?.id ?? null);
+    },
+    applyDesignTokens: (tokens) => restyle((p) => applyTokens(p, tokens)),
+    restoreProject: (restored) => commit((p) => ({ ...restored, id: p.id, createdAt: p.createdAt })),
     setTheme: (themeId) => restyle((p) => ({ ...p, design: { themeId, overrides: {} } })),
     setToken: (key, value) =>
       restyle((p) => ({ ...p, design: { ...p.design, overrides: { ...p.design.overrides, [key]: value } } }), `token:${key}`),

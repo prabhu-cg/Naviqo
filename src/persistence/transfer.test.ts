@@ -10,7 +10,7 @@ describe('project export', () => {
   it('writes a versioned envelope', () => {
     const project = projectFromTemplate('saas');
     const file = JSON.parse(serialiseProject(project, new Date('2026-01-02T03:04:05Z')));
-    expect(file).toMatchObject({ format: PROJECT_FORMAT, schemaVersion: SCHEMA_VERSION, app: '1.1.0', exportedAt: '2026-01-02T03:04:05.000Z' });
+    expect(file).toMatchObject({ format: PROJECT_FORMAT, schemaVersion: SCHEMA_VERSION, app: '2.0.0', exportedAt: '2026-01-02T03:04:05.000Z' });
     expect(file.project.id).toBe(project.id);
   });
 

@@ -3,11 +3,13 @@ import { runChecks } from '../checks/accessibility';
 import { useStore } from '../state/store';
 import { ChecksPanel } from './ChecksPanel';
 import { DesignPanel } from './DesignPanel';
+import { HealthPanel } from './HealthPanel';
 import { ItemPanel } from './ItemPanel';
 import { MegaPanel } from './MegaPanel';
+import { ProjectPanel } from './ProjectPanel';
 import { VariationsPanel } from './VariationsPanel';
 
-const TABS = ['Item', 'Design', 'Mega', 'Ideas', 'Checks'] as const;
+const TABS = ['Item', 'Design', 'Mega', 'Ideas', 'Checks', 'Health', 'Project'] as const;
 type Tab = (typeof TABS)[number];
 
 export function Inspector() {
@@ -39,6 +41,8 @@ export function Inspector() {
         {tab === 'Mega' && <MegaPanel />}
         {tab === 'Ideas' && <VariationsPanel />}
         {tab === 'Checks' && <ChecksPanel onOpenItem={() => setTab('Item')} />}
+        {tab === 'Health' && <HealthPanel />}
+        {tab === 'Project' && <ProjectPanel />}
       </div>
     </div>
   );

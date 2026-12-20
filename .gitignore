@@ -6,3 +6,4 @@ playwright-report
 *.local
 .vercel
 dist-ssr
+src/export/__generated__

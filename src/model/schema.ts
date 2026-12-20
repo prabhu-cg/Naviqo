@@ -137,13 +137,18 @@ const project = z.object({
   layout,
   variations: z.array(variation),
   activeVariationId: z.string().nullable(),
+  archived: z.boolean(),
+  tags: z.array(z.string().trim().min(1).max(40)).max(20),
   createdAt: z.string(),
   updatedAt: z.string(),
 });
 
+/** Building blocks reused by templates and design-token files so they are validated exactly like projects. */
+export const schemas = { item, tokens, design, layout };
+
 /** `migrations[n]` upgrades a version-n document to version n+1. Add one whenever SCHEMA_VERSION changes. */
 export type Migrations = Record<number, (doc: Record<string, unknown>) => Record<string, unknown>>;
-const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+export const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 
 /** V1.1 added icon placement, breakpoints and the mega menu builder settings to every layout. */
 function upgradeLayout(layout: unknown): unknown {
@@ -156,6 +161,9 @@ function upgradeLayout(layout: unknown): unknown {
   };
 }
 
+/** V2.0 added project management metadata. */
+const upgradeToV3 = (doc: Record<string, unknown>) => ({ archived: false, tags: [], ...doc });
+
 export const MIGRATIONS: Migrations = {
   1: (doc) => ({
     ...doc,
@@ -164,6 +172,7 @@ export const MIGRATIONS: Migrations = {
       ? doc.variations.map((v) => (isObject(v) ? { ...v, layout: upgradeLayout(v.layout) } : v))
       : doc.variations,
   }),
+  2: upgradeToV3,
 };
 
 export function migrate(
@@ -187,7 +196,7 @@ export function migrate(
 export const LIMIT_MESSAGE = `Limit reached: up to ${LIMITS.items} items and ${LIMITS.depth} levels.`;
 
 /** Checked before recursive validation so hostile input cannot overflow the stack. */
-function assertTreeSize(tree: unknown) {
+export function assertTreeSize(tree: unknown) {
   const stack: { node: unknown; depth: number }[] = Array.isArray(tree) ? tree.map((node) => ({ node, depth: 1 })) : [];
   let count = 0;
   while (stack.length) {

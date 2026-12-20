@@ -1,8 +1,9 @@
-import { ArrowLeft, Download, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, Redo2, Undo2 } from 'lucide-react';
+import { ArrowLeft, Code, Download, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, Redo2, Undo2 } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { downloadProject } from '../persistence/transfer';
 import { useStore, type EditorMode } from '../state/store';
 import { FormEditor } from './FormEditor';
+import { ExportDialog } from './ExportDialog';
 import { Inspector } from './Inspector';
 import { LayersPanel } from './LayersPanel';
 import { Preview } from './Preview';
@@ -113,6 +114,7 @@ export function Workspace() {
   const [panels, setPanels] = useState(readPanels);
   const [full, setFull] = useState(false);
   const [view, setView] = useState<NarrowView>('canvas');
+  const [exporting, setExporting] = useState(false);
   const narrow = useNarrow();
   const toggle = (side: 'left' | 'right') => setPanels((p) => ({ ...p, [side]: !p[side] }));
   useEffect(() => {
@@ -180,6 +182,9 @@ export function Workspace() {
           <button type="button" className="icon-btn" aria-label="Undo" title="Undo" disabled={!canUndo} onClick={undo}><Undo2 size={18} aria-hidden /></button>
           <button type="button" className="icon-btn" aria-label="Redo" title="Redo" disabled={!canRedo} onClick={redo}><Redo2 size={18} aria-hidden /></button>
           <ThemeToggle />
+          <button type="button" className="btn export" aria-label="Export code" title="Export code" onClick={() => setExporting(true)}>
+            <Code size={16} aria-hidden /> <span className="export-label">Export code</span>
+          </button>
           <button type="button" className="btn export" aria-label="Export JSON" title="Export JSON" onClick={() => downloadProject(project)}>
             <Download size={16} aria-hidden /> <span className="export-label">Export JSON</span>
           </button>
@@ -235,6 +240,7 @@ export function Workspace() {
           </>
         ) : !narrow && !full && <Rail side="right" label="Properties" onExpand={() => toggle('right')} />}
       </div>
+      {exporting && <ExportDialog onClose={() => setExporting(false)} />}
     </div>
   );
 }

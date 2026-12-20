@@ -1,6 +1,6 @@
 import { Check, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
-import { FEATURES, variationLimit, type Feature } from '../config/entitlements';
+import { FEATURES, isProPreview, variationLimit, type Feature } from '../config/entitlements';
 import { PATTERN_LABELS, VIEWPORTS, type Project, type Viewport } from '../model/types';
 import { DEFAULT_PREFERENCES, recommend, type Preferences, type Recommendation } from '../recommend/engine';
 import { useStore } from '../state/store';
@@ -15,7 +15,14 @@ const PRO_LABELS: Partial<Record<Feature, string>> = {
   healthReports: 'Detailed health reports',
   aiReview: 'Optional AI review',
   urlAnalysis: 'Website URL analysis',
-  codeExport: 'Code export (V2)',
+  codeExport: 'Code export',
+  advancedTemplates: 'Advanced templates',
+  customTemplates: 'Save and share your own templates',
+  designSystems: 'Saved design systems',
+  versionHistory: 'Version history',
+  sharePreviews: 'Shareable previews',
+  designTokenFiles: 'Design token files',
+  projectOrganisation: 'Project organisation',
 };
 
 interface Candidate {
@@ -151,11 +158,15 @@ export function VariationsPanel() {
       ))}
 
       <details>
-        <summary>Planned for Pro</summary>
+        <summary>Pro features</summary>
+        <p className="muted small-text">Open to everyone while Pro is in preview:</p>
         <ul className="muted small-text">
-          {(Object.keys(FEATURES) as Feature[]).filter((f) => FEATURES[f] === 'pro').map((f) => <li key={f}>{PRO_LABELS[f]}</li>)}
+          {(Object.keys(FEATURES) as Feature[]).filter((f) => isProPreview(f)).map((f) => <li key={f}>{PRO_LABELS[f] ?? f}</li>)}
         </ul>
-        <p className="muted small-text">Not available yet. Everything you need to build and preview navigation is free.</p>
+        <p className="muted small-text">Planned for Pro. These need accounts and a server, and are not available yet:</p>
+        <ul className="muted small-text">
+          {(Object.keys(FEATURES) as Feature[]).filter((f) => FEATURES[f] === 'pro' && !isProPreview(f)).map((f) => <li key={f}>{PRO_LABELS[f] ?? f}</li>)}
+        </ul>
       </details>
 
       {comparing && <Compare candidates={comparing === 'ideas' ? ideaCandidates : savedCandidates} onClose={() => setComparing(null)} />}

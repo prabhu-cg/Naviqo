@@ -97,7 +97,7 @@ test('V1.0 files import with an upgrade notice, damaged files are explained', as
   });
   await page.getByRole('button', { name: 'Import JSON' }).click();
   await page.getByTestId('import-input').setInputFiles({ name: 'v1.json', mimeType: 'application/json', buffer: Buffer.from(v1) });
-  await expect(page.getByText(/upgraded to schema 2/)).toBeVisible();
+  await expect(page.getByText(/upgraded to schema 3/)).toBeVisible();
   const bad = JSON.stringify({ ...JSON.parse(v1), layout: { brand: 5 } });
   await page.getByTestId('import-input').setInputFiles({ name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from(bad) });
   await expect(page.getByRole('alert').first()).toContainText('Import failed');
