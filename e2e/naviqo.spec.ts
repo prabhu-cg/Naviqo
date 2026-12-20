@@ -181,14 +181,28 @@ test('dark theme applies and survives a reload', async ({ page }) => {
   await expect(page.locator('html')).toHaveClass(/dark/);
 });
 
-test('narrow screens show one panel at a time', async ({ page }) => {
-  await page.setViewportSize({ width: 800, height: 900 });
-  await create(page, 'Small business');
-  await expect(preview(page)).toBeVisible();
-  await expect(layers(page)).toHaveCount(0);
-  await page.getByRole('button', { name: 'Layers', exact: true }).click();
-  await expect(layers(page)).toBeVisible();
-  await expect(preview(page)).toHaveCount(0);
+test('screens narrower than 1024px get the desktop-only message instead of the app', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const gate = page.getByRole('heading', { level: 1, name: 'Naviqo is built for laptops and desktops' });
+  for (const [width, height] of [[390, 844], [768, 1024], [1023, 800]] as const) {
+    await page.setViewportSize({ width, height });
+    await expect(gate, `${width}px`).toBeVisible();
+    await expect(page.getByRole('button', { name: 'New project' })).toHaveCount(0);
+    // Nothing overflows sideways.
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByText('This window is 390px wide')).toBeVisible();
+  await page.getByRole('button', { name: 'Copy the link' }).click();
+  await expect(page.getByRole('button', { name: 'Link copied' })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/app\/$/);
+  await expect(page.getByRole('link', { name: 'Back to the website' })).toHaveAttribute('href', '/');
+  // Widening the window opens the app without a reload.
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await expect(gate).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'New project' })).toBeVisible();
+  await page.setViewportSize({ width: 900, height: 800 });
+  await expect(gate).toBeVisible();
 });
 
 test('app theme never recolours the previewed navigation', async ({ page }) => {

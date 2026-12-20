@@ -5,6 +5,7 @@ import '@fontsource/newsreader/500.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './ui/App';
+import { DesktopOnly } from './ui/DesktopOnly';
 import { useStore } from './state/store';
 import './ui/tokens.css';
 import './ui/shared.css';
@@ -16,6 +17,8 @@ if (new URLSearchParams(window.location.search).has('template')) useStore.getSta
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <DesktopOnly>
+      <App />
+    </DesktopOnly>
   </StrictMode>,
 );

@@ -73,22 +73,6 @@ function readPanels(): { left: boolean; right: boolean } {
   }
 }
 
-const NARROW = '(max-width: 1023px)';
-
-function useNarrow() {
-  const [narrow, setNarrow] = useState(() => window.matchMedia?.(NARROW).matches ?? false);
-  useEffect(() => {
-    const query = window.matchMedia?.(NARROW);
-    if (!query) return;
-    const update = () => setNarrow(query.matches);
-    query.addEventListener('change', update);
-    return () => query.removeEventListener('change', update);
-  }, []);
-  return narrow;
-}
-
-type NarrowView = 'layers' | 'canvas' | 'properties';
-
 function Rail({ side, label, onExpand }: { side: 'left' | 'right'; label: string; onExpand(): void }) {
   const Icon = side === 'left' ? PanelLeftOpen : PanelRightOpen;
   return (
@@ -113,9 +97,7 @@ export function Workspace() {
   const [editorHeight, setEditorHeight] = useState(() => Math.round(window.innerHeight * 0.4));
   const [panels, setPanels] = useState(readPanels);
   const [full, setFull] = useState(false);
-  const [view, setView] = useState<NarrowView>('canvas');
   const [exporting, setExporting] = useState(false);
-  const narrow = useNarrow();
   const toggle = (side: 'left' | 'right') => setPanels((p) => ({ ...p, [side]: !p[side] }));
   useEffect(() => {
     try {
@@ -157,11 +139,10 @@ export function Workspace() {
     return () => window.removeEventListener('keydown', onKey);
   }, [undo, redo]);
 
-  const showSide = (side: 'left' | 'right') => (narrow ? view === (side === 'left' ? 'layers' : 'properties') : !full && panels[side]);
-  const showCentre = !narrow || view === 'canvas';
+  const showSide = (side: 'left' | 'right') => !full && panels[side];
 
   return (
-    <div className={`workspace ${narrow ? 'is-narrow' : ''}`}>
+    <div className="workspace">
       {!full && (
         <header className="topbar">
           <div className="row">
@@ -190,24 +171,13 @@ export function Workspace() {
           </div>
         </header>
       )}
-      {narrow && !full && (
-        <div className="view-switch">
-          <div className="segmented" role="group" aria-label="Visible panel">
-            {(['layers', 'canvas', 'properties'] as const).map((v) => (
-              <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>{v[0].toUpperCase() + v.slice(1)}</button>
-            ))}
-          </div>
-        </div>
-      )}
       <div className="panels">
         {showSide('left') ? (
           <>
             <section className="side left" style={{ width: left }} aria-label="Navigation layers">
-              {!narrow && (
-                <button type="button" className="icon-btn collapse" aria-label="Collapse layers panel" title="Collapse ( [ )" onClick={() => toggle('left')}>
-                  <PanelLeftClose size={18} aria-hidden />
-                </button>
-              )}
+              <button type="button" className="icon-btn collapse" aria-label="Collapse layers panel" title="Collapse ( [ )" onClick={() => toggle('left')}>
+                <PanelLeftClose size={18} aria-hidden />
+              </button>
               <LayersPanel />
               <p className={`side-status ${saveStatus}`} role={saveStatus === 'saved' ? 'status' : undefined}>
                 {saveStatus === 'saved' ? 'Saved in this browser' : 'Not saved: storage is full or blocked.'}
@@ -215,36 +185,32 @@ export function Workspace() {
             </section>
             <Resizer label="Resize layers panel" axis="x" value={left} min={240} max={460} onChange={setLeft} />
           </>
-        ) : !narrow && !full && <Rail side="left" label="Layers" onExpand={() => toggle('left')} />}
-        {showCentre && (
-          <main className="centre">
-            {!full && (
-              <>
-                <div ref={editorRef} className="editor" style={{ height: editorHeight }}>
-                  {mode === 'form' ? <FormEditor /> : <VisualEditor />}
-                </div>
-                <Resizer label="Resize editor" axis="y" value={editorHeight} min={140} max={900} onChange={setEditorHeight} />
-              </>
-            )}
-            <Preview full={full} onToggleFull={narrow ? undefined : () => setFull(!full)} />
-          </main>
-        )}
+        ) : !full && <Rail side="left" label="Layers" onExpand={() => toggle('left')} />}
+        <main className="centre">
+          {!full && (
+            <>
+              <div ref={editorRef} className="editor" style={{ height: editorHeight }}>
+                {mode === 'form' ? <FormEditor /> : <VisualEditor />}
+              </div>
+              <Resizer label="Resize editor" axis="y" value={editorHeight} min={140} max={900} onChange={setEditorHeight} />
+            </>
+          )}
+          <Preview full={full} onToggleFull={() => setFull(!full)} />
+        </main>
         {showSide('right') ? (
           <>
             <Resizer label="Resize properties panel" axis="x" value={right} min={280} max={520} invert onChange={setRight} />
             <section className="side right" style={{ width: right }} aria-label="Properties">
               <div className="side-head">
                 <h2>Properties</h2>
-                {!narrow && (
-                  <button type="button" className="icon-btn" aria-label="Collapse properties panel" title="Collapse ( ] )" onClick={() => toggle('right')}>
-                    <PanelRightClose size={18} aria-hidden />
-                  </button>
-                )}
+                <button type="button" className="icon-btn" aria-label="Collapse properties panel" title="Collapse ( ] )" onClick={() => toggle('right')}>
+                  <PanelRightClose size={18} aria-hidden />
+                </button>
               </div>
               <Inspector />
             </section>
           </>
-        ) : !narrow && !full && <Rail side="right" label="Properties" onExpand={() => toggle('right')} />}
+        ) : !full && <Rail side="right" label="Properties" onExpand={() => toggle('right')} />}
       </div>
       {exporting && <ExportDialog onClose={() => setExporting(false)} />}
     </div>
