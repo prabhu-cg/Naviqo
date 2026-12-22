@@ -170,7 +170,8 @@ test('right-click menu, scrolling tabs, full screen and a menu that stays open',
   const preview = page.getByRole('region', { name: 'Navigation preview' });
   await preview.getByRole('button', { name: /Product/ }).click();
   await preview.getByRole('link', { name: /Analytics/ }).click();
-  await expect(preview.getByRole('button', { name: /Product/ })).toHaveAttribute('aria-expanded', 'true');
+  await expect(preview.getByRole('button', { name: /Product/ })).toHaveAttribute('aria-expanded', 'false');
+  await preview.getByRole('button', { name: /Product/ }).click();
   await page.getByRole('region', { name: 'Navigation layers' }).locator('.layer-name', { hasText: 'Analytics' }).click();
   await props.getByLabel('Label').fill('Insights');
   await expect(preview.getByRole('button', { name: /Product/ })).toHaveAttribute('aria-expanded', 'true');

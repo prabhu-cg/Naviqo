@@ -11,6 +11,7 @@
 - A sticky or floating header now stays in view in exported pages, and a floating one keeps its inset while scrolling.
 
 **Changed**
+- In the editor's preview, following a link or clicking the page closes the open menu, as on a real site. It still stays open while you edit in the panels.
 - Tablets now use the same compact menu as phones, in the preview and in exported code.
 - A link inside a dropdown or mega menu no longer gets the current-page underline or pill.
 - **Featured** works on links and groups at any depth in a mega menu, and **Use as group heading** works on nested links. A switch that cannot change anything is disabled and says why.

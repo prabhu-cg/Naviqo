@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type RefObject } from 'react';
 import type { HeaderBehaviour } from '../export/react-template/utils';
 import type { LayoutSettings, NavItem, Viewport } from '../model/types';
 import { isPlaceholder, isSafeImageUrl, safeHref } from '../model/url';
@@ -17,8 +17,8 @@ interface NavContextValue {
   /** Renders every mega/dropdown panel open. Used only by the accessibility audit. */
   auditOpen?: boolean;
   /**
-   * Set by the editor's preview. Menus then stay open when a link is clicked or focus moves elsewhere, so edits made in
-   * the panels beside the preview show up in the open menu at once. Escape and the menu's own button still close it.
+   * Set by the editor's preview. Menus then stay open while you work in the panels beside it, so edits show up in the
+   * open menu at once. Following a link or clicking elsewhere in the preview still closes them, as on a real page.
    */
   persistent?: boolean;
   /** Called instead of navigating: previews never leave the application. */
@@ -64,7 +64,7 @@ export function NavLink({
 }: {
   item: NavItem; className?: string; icons?: boolean; description?: boolean; children?: ReactNode; onFollow?: () => void;
 }) {
-  const { activeId, onNavigate, persistent } = useNav();
+  const { activeId, onNavigate } = useNav();
   const content = children ?? <ItemContent item={item} icons={icons} description={description} />;
   const active = activeId === item.id;
   const classes = `nv-link ${active ? 'is-active' : ''} ${className}`;
@@ -82,7 +82,7 @@ export function NavLink({
       onClick={(event) => {
         event.preventDefault();
         onNavigate(item);
-        if (!persistent) onFollow?.();
+        onFollow?.();
       }}
       onAuxClick={(event) => event.preventDefault()}
     >
@@ -95,19 +95,18 @@ export function NavLink({
 
 const focusables = (root: Element) => Array.from(root.querySelectorAll<HTMLElement>('a[href], button:not([disabled])'));
 
-/**
- * Disclosure behaviour for menu bars: one panel open at a time, Escape and
- * outside clicks close it, arrow keys move between triggers and panel links.
- */
-export function useMenuBar() {
-  const [openId, setOpenId] = useState<string | null>(null);
-  const ref = useRef<HTMLElement>(null);
+/** Closes an open menu on a press or focus outside `ref`. In the editor's preview, only one inside the preview counts. */
+export function useCloseOutside(open: boolean, ref: RefObject<HTMLElement | null>, close: () => void) {
   const { persistent } = useNav();
-
+  const latest = useRef(close);
+  latest.current = close;
   useEffect(() => {
-    if (!openId || persistent) return;
+    if (!open) return;
     const outside = (event: Event) => {
-      if (!ref.current?.contains(event.target as Node)) setOpenId(null);
+      const target = event.target as Node;
+      if (ref.current?.contains(target)) return;
+      if (persistent && !ref.current?.closest('.stage')?.contains(target)) return;
+      latest.current();
     };
     document.addEventListener('pointerdown', outside);
     document.addEventListener('focusin', outside);
@@ -115,7 +114,18 @@ export function useMenuBar() {
       document.removeEventListener('pointerdown', outside);
       document.removeEventListener('focusin', outside);
     };
-  }, [openId, persistent]);
+  }, [open, persistent, ref]);
+}
+
+/**
+ * Disclosure behaviour for menu bars: one panel open at a time, Escape and
+ * outside clicks close it, arrow keys move between triggers and panel links.
+ */
+export function useMenuBar() {
+  const [openId, setOpenId] = useState<string | null>(null);
+  const ref = useRef<HTMLElement>(null);
+
+  useCloseOutside(!!openId, ref, () => setOpenId(null));
 
   function onKeyDown(event: ReactKeyboardEvent) {
     const root = ref.current!;

@@ -1,8 +1,8 @@
 import { ChevronDown } from 'lucide-react';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { createItem } from '../model/factory';
 import type { LayoutSettings, UtilityLink, UtilitySubLink } from '../model/types';
-import { ItemContent, NavLink, useNav } from './shared';
+import { ItemContent, NavLink, useCloseOutside, useNav } from './shared';
 
 /** A utility entry dressed as a navigation item, so it follows the same link rules as the rest of the menu. */
 const asItem = (link: UtilitySubLink, icon = '') => ({
@@ -22,25 +22,14 @@ function sides(layout: LayoutSettings) {
 }
 
 function Menu({ entry }: { entry: UtilityLink }) {
-  const { persistent, auditOpen } = useNav();
+  const { auditOpen } = useNav();
   const [isOpen, setOpen] = useState(false);
   const open = isOpen || !!auditOpen;
   const ref = useRef<HTMLLIElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const id = useId();
 
-  useEffect(() => {
-    if (!isOpen || persistent) return;
-    const outside = (event: Event) => {
-      if (!ref.current?.contains(event.target as Node)) setOpen(false);
-    };
-    document.addEventListener('pointerdown', outside);
-    document.addEventListener('focusin', outside);
-    return () => {
-      document.removeEventListener('pointerdown', outside);
-      document.removeEventListener('focusin', outside);
-    };
-  }, [isOpen, persistent]);
+  useCloseOutside(isOpen, ref, () => setOpen(false));
 
   return (
     <li className="nv-util-item" ref={ref} onKeyDown={(event) => {

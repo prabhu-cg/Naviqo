@@ -125,12 +125,17 @@ describe('full screen preview', () => {
 });
 
 describe('the preview keeps a menu open while you edit', () => {
-  it('stays open after clicking a link and when focus moves to the panels, and shows the edit at once', async () => {
+  it('closes after a link is followed, but stays open when focus moves to the panels and shows the edit at once', async () => {
     const user = workspace('business');
     const trigger = within(preview()).getByRole('button', { name: 'Services' });
     await user.click(trigger);
     await user.click(within(preview()).getByRole('link', { name: /Consulting/ }));
-    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await user.click(trigger);
+    // A link in the bar itself closes the open menu too.
+    await user.click(within(preview()).getByRole('link', { name: 'Contact' }));
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await user.click(trigger);
     // Editing in the properties panel does not close the menu, and the open menu reflects the change.
     act(() => state().select(state().project!.tree[2].id));
     await user.click(screen.getByLabelText('Label'));

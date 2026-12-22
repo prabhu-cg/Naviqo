@@ -61,8 +61,9 @@ describe('workspace', () => {
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
     await user.click(within(preview()).getByRole('link', { name: /Consulting/ }));
     expect(screen.getByText(/would open \/services\/consulting/)).toBeInTheDocument();
-    // In the editor the menu stays open after a click, so edits made beside the preview show up in it.
-    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    // Following a link closes the menu, as on a real page.
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await user.click(trigger);
     await user.keyboard('{Escape}');
     expect(trigger).toHaveAttribute('aria-expanded', 'false');
     expect(trigger).toHaveFocus();
