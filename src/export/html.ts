@@ -40,7 +40,7 @@ export function navigationFragment(model: ExportModel, icons: Record<string, Svg
   // Utility bar -----------------------------------------------------------------------------------------
   type Entry = NonNullable<typeof config.utility>['left'][number];
   const utilityLink = (label: string, href: string, icon = '') =>
-    `<a class="nv-link" href="${attr(href)}"><span class="nv-content">${config.showIcons && icons[icon] ? svgMarkup(icons[icon], 16, 'nv-icon') : ''}<span class="nv-label">${esc(label)}</span></span></a>`;
+    `<a class="nv-link" href="${attr(href)}"><span class="nv-content">${icons[icon] ? svgMarkup(icons[icon], 16, 'nv-icon') : ''}<span class="nv-label">${esc(label)}</span></span></a>`;
 
   function utilityBar(): string {
     const { utility } = config;
@@ -48,7 +48,7 @@ export function navigationFragment(model: ExportModel, icons: Record<string, Svg
     const entry = (e: Entry) => {
       if (!e.links.length) return `<li class="nv-util-item">${utilityLink(e.label, e.href, e.icon)}</li>`;
       const id = `nv-util-${e.key}`;
-      const icon = config.showIcons && icons[e.icon] ? svgMarkup(icons[e.icon], 16, 'nv-icon') : '';
+      const icon = icons[e.icon] ? svgMarkup(icons[e.icon], 16, 'nv-icon') : '';
       return `<li class="nv-util-item"><button type="button" class="nv-link" data-nv-utility aria-expanded="false" aria-controls="${id}"><span class="nv-content">${icon}<span class="nv-label">${esc(e.label)}</span></span>${glyph('ui-chevron-down', 14)}</button><ul id="${id}" class="nv-list nv-util-menu" hidden>${
         e.links.map((l) => `<li>${utilityLink(l.label, l.href)}</li>`).join('')}</ul></li>`;
     };

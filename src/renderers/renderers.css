@@ -97,6 +97,11 @@
 .nv-utility .nv-link { min-height: 32px; padding-block: 2px; }
 .nv-utility .nv-icon { width: 16px; height: 16px; }
 .nv-util-item { position: relative; }
+/* The strip holds shortcuts, not places in the menu, so it never marks one as current. */
+.nv-root .nv-utility > .nv-util-side > li > .nv-link.is-active:not(:focus-visible) { box-shadow: none; }
+.nv-root .nv-utility > .nv-util-side > li > .nv-link.is-active:not(:hover) { background: transparent; color: inherit; }
+/* A small strip has no room for icons above labels, whatever the menu does. */
+.nv-scope .nv-utility .nv-content { flex-direction: row; align-items: center; gap: 6px; }
 .nv-root .nv-util-menu { position: absolute; top: calc(100% + 4px); left: 0; min-width: 180px; max-height: 320px; overflow: auto; padding: 6px; background: var(--nv-panel); border: var(--nv-border-width) solid var(--nv-border); border-radius: var(--nv-radius); box-shadow: var(--nv-shadow); }
 .nv-root .nv-util-end .nv-util-menu { left: auto; right: 0; }
 .nv-util-stack { margin-top: var(--nv-space); padding-top: var(--nv-space); border-top: 1px solid var(--nv-border); font-size: .92em; }

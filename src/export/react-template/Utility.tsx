@@ -4,10 +4,9 @@ import { hasIcon, Icon } from './icons';
 import type { UtilityEntry } from './types';
 
 function Label({ icon, label }: { icon: string; label: string }) {
-  const { config } = useNavigation();
   return (
     <span className="nv-content">
-      {config.showIcons && hasIcon(icon) && <Icon name={icon} size={16} className="nv-icon" />}
+      {hasIcon(icon) && <Icon name={icon} size={16} className="nv-icon" />}
       <span className="nv-label">{label}</span>
     </span>
   );

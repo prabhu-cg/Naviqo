@@ -21,7 +21,7 @@ function sides(layout: LayoutSettings) {
   return left.length || right.length ? { left, right } : null;
 }
 
-function Menu({ entry, icons }: { entry: UtilityLink; icons: boolean }) {
+function Menu({ entry }: { entry: UtilityLink }) {
   const { persistent, auditOpen } = useNav();
   const [isOpen, setOpen] = useState(false);
   const open = isOpen || !!auditOpen;
@@ -51,7 +51,7 @@ function Menu({ entry, icons }: { entry: UtilityLink; icons: boolean }) {
       trigger.current?.focus();
     }}>
       <button ref={trigger} type="button" className="nv-link" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!isOpen)}>
-        <ItemContent item={asItem(entry, entry.icon)} icons={icons} />
+        <ItemContent item={asItem(entry, entry.icon)} />
         <ChevronDown size={14} aria-hidden />
       </button>
       {open && (
@@ -70,8 +70,8 @@ export function UtilityBar({ layout }: { layout: LayoutSettings }) {
   const side = (entries: UtilityLink[], className: string) => (
     <ul className={`nv-list nv-util-side ${className}`}>
       {entries.map((entry) => (entry.links.length
-        ? <Menu key={entry.id} entry={entry} icons={layout.showIcons} />
-        : <li key={entry.id} className="nv-util-item"><NavLink item={asItem(entry, entry.icon)} icons={layout.showIcons} /></li>))}
+        ? <Menu key={entry.id} entry={entry} />
+        : <li key={entry.id} className="nv-util-item"><NavLink item={asItem(entry, entry.icon)} icons /></li>))}
     </ul>
   );
   return (
@@ -98,7 +98,7 @@ export function UtilityStack({ layout, close }: { layout: LayoutSettings; close?
                   {entry.links.map((link) => <li key={link.id}><NavLink item={asItem(link)} onFollow={close} /></li>)}
                 </ul>
               </>
-            ) : <NavLink item={asItem(entry, entry.icon)} icons={layout.showIcons} onFollow={close} />}
+            ) : <NavLink item={asItem(entry, entry.icon)} icons onFollow={close} />}
           </li>
         ))}
       </ul>

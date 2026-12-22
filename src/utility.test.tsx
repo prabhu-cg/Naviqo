@@ -46,6 +46,13 @@ describe('utility bar', () => {
     expect(screen.getByRole('link', { name: 'Deutsch' })).toHaveAttribute('href', '/de');
   });
 
+  it('shows a chosen icon even when the menu has icons turned off', () => {
+    const p = project();
+    p.layout.showIcons = false;
+    show(p);
+    expect(screen.getByRole('button', { name: 'English' }).querySelector('.nv-icon')).toBeInTheDocument();
+  });
+
   it('moves into the compact menu on a tablet', async () => {
     show(project(), 'tablet');
     expect(screen.queryByRole('link', { name: 'Support' })).not.toBeInTheDocument();
