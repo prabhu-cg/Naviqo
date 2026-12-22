@@ -35,7 +35,7 @@ export function MegaPanel() {
               </select>
             )}
           </Field>
-          <Field label="Panel width">
+          <Field label="Panel width" help="Full width spans the navigation bar. Constrained keeps the menu to a set width.">
             {(f) => (
               <select id={f} value={layout.megaWidth === 'content' ? 'content' : 'full'} onChange={(e) => setLayout({ megaWidth: e.target.value as 'content' | 'full' })}>
                 <option value="full">Full width</option><option value="content">Constrained</option>
@@ -45,7 +45,7 @@ export function MegaPanel() {
         </div>
         {layout.megaWidth === 'content' && <Range label="Constrained width" value={mega.maxWidth} min={480} max={1400} step={10} unit="px" onChange={(maxWidth) => setMega({ maxWidth })} />}
         {Array.from({ length: layout.megaColumns }, (_, i) => (
-          <Range key={i} label={`Column ${i + 1} width`} value={mega.widths[i]} min={1} max={6} onChange={(w) => setColumnWidth(i, w)} />
+          <Range key={i} label={`Column ${i + 1} width`} help={i === 0 ? 'Column widths are relative: a column set to 2 is twice as wide as one set to 1.' : undefined} value={mega.widths[i]} min={1} max={6} onChange={(w) => setColumnWidth(i, w)} />
         ))}
         <Field label="Content alignment">
           {(f) => (
@@ -57,7 +57,7 @@ export function MegaPanel() {
       </Section>
 
       <Section title="Links">
-        <Field label="Link layout" hint={<p className="hint">“Icon and description” puts each icon in a tile and stresses the label.</p>}>
+        <Field label="Link layout" help="“Icon and description” puts each icon in a tile and stresses the label.">
           {(f) => (
             <select id={f} value={mega.itemStyle} onChange={(e) => setMega({ itemStyle: e.target.value as MegaItemStyle })}>
               {MEGA_ITEM_STYLES.map((v) => <option key={v} value={v}>{v === 'list' ? 'Simple list' : 'Icon and description'}</option>)}
@@ -70,14 +70,14 @@ export function MegaPanel() {
 
       <Section title="Featured links and image cards">
         <div className="two">
-          <Field label="Featured style">
+          <Field label="Featured style" help="How featured links look in the side area: plain links, or cards with their image.">
             {(f) => (
               <select id={f} value={mega.featuredStyle} onChange={(e) => setMega({ featuredStyle: e.target.value as FeaturedStyle })}>
                 {FEATURED_STYLES.map((v) => <option key={v} value={v}>{v === 'list' ? 'Plain' : 'Image cards'}</option>)}
               </select>
             )}
           </Field>
-          <Field label="Image position">
+          <Field label="Image position" help="Where the picture sits on an image card. Needs the Image cards style and an image on the item.">
             {(f) => (
               <select id={f} value={mega.imagePosition} onChange={(e) => setMega({ imagePosition: e.target.value as ImagePosition })}>
                 {IMAGE_POSITIONS.map((v) => <option key={v} value={v}>{{ top: 'Above', left: 'Left', right: 'Right', cover: 'Behind text' }[v]}</option>)}
@@ -86,7 +86,7 @@ export function MegaPanel() {
           </Field>
         </div>
         <div className="two">
-          <Field label="Side area position">
+          <Field label="Side area position" help="The side area holds featured links, the menu’s image and the call to action.">
             {(f) => (
               <select id={f} value={mega.asidePosition} onChange={(e) => setMega({ asidePosition: e.target.value as 'left' | 'right' })}>
                 <option value="right">Right</option><option value="left">Left</option>

@@ -11,7 +11,7 @@ const source = (name: string) => {
   return text;
 };
 
-const COMMON = ['types.ts', 'utils.ts', 'context.ts', 'hooks.ts', 'NavLink.tsx'];
+const COMMON = ['types.ts', 'utils.ts', 'context.ts', 'hooks.ts', 'NavLink.tsx', 'Utility.tsx'];
 const PATTERN_FILES = { horizontal: ['TopBar.tsx', 'DropdownPanel.tsx'], mega: ['TopBar.tsx', 'MegaPanel.tsx'], sidebar: ['Sidebar.tsx'] } as const;
 export const IMAGE_BASE_REACT = '/navigation-assets/';
 
@@ -175,7 +175,7 @@ Menus are labelled \`nav\` landmarks. Submenu buttons use \`aria-expanded\` and 
 
 - Fonts are not bundled. Load the font family used in \`navigation.css\` or change it.
 - Links are written as safe URLs. A link set to \`#\` had no destination in Naviqo.
-- Responsive switch points: tablet at ${config.breakpoints.tablet}px and phone at ${config.breakpoints.mobile}px. They are in \`navigation.css\`.
+- The compact menu is used at ${config.breakpoints.tablet}px and below; items can differ between tablet and phone (${config.breakpoints.mobile}px and below). The sizes are in \`navigation.css\`.
 - With Next.js, \`Navigation.tsx\` already starts with \`'use client'\`.
 `);
   return files;

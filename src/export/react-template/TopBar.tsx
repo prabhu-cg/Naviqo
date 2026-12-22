@@ -4,6 +4,7 @@ import { useMenuBar } from './hooks';
 import { Icon } from './icons';
 import { hasSeparateLink, hideAttributes, ItemContent, NavLink } from './NavLink';
 import type { NavigationItem } from './types';
+import { UtilityBar } from './Utility';
 
 /** The row shared by the horizontal and mega menu patterns. */
 export function TopBar({ items, kind, renderPanel }: {
@@ -15,6 +16,8 @@ export function TopBar({ items, kind, renderPanel }: {
   const barClass = kind === 'horizontal' ? 'nv-horizontal' : `nv-megabar width-${config.megaWidth} panel-${config.alignment}`;
 
   return (
+    <>
+    <UtilityBar />
     <header className={`nv-bar ${barClass}`}>
       <span className="nv-brand">{config.brand}</span>
       <nav aria-label="Primary" className={`nv-primary align-${config.alignment}`} ref={menu.ref} onKeyDown={menu.onKeyDown}>
@@ -49,5 +52,6 @@ export function TopBar({ items, kind, renderPanel }: {
         </ul>
       </nav>
     </header>
+    </>
   );
 }

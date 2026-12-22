@@ -152,7 +152,9 @@ describe('exported phone navigation', () => {
     const project = projectFromTemplate('business');
     project.tree[0] = { ...project.tree[0], label: 'DesktopOnly', visibility: { desktop: true, tablet: true, mobile: false } };
     mount(project);
-    expect(q('.nv-phone').textContent).not.toContain('DesktopOnly');
+    // Still shown on tablets, so it is in the compact menu and the stylesheet hides it on phones.
+    const inMenu = [...document.querySelectorAll('.nv-phone li')].find((li) => li.textContent === 'DesktopOnly');
+    expect(inMenu).toHaveAttribute('data-hide-mobile');
     expect(q('.nv-desktop').textContent).toContain('DesktopOnly');
   });
 });

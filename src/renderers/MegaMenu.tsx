@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
-import type { LayoutSettings, NavItem, Viewport } from '../model/types';
+import type { LayoutSettings, NavItem } from '../model/types';
+import { splitMega } from '../export/react-template/utils';
 import { NavLink, SafeImage, type RendererProps } from './shared';
 import { TopBar } from './TopBar';
 
@@ -10,7 +11,9 @@ function Links({ items, layout, close }: { items: NavItem[]; layout: LayoutSetti
     <ul className="nv-list">
       {items.map((item) => (
         <li key={item.id}>
-          <NavLink item={item} icons={layout.showIcons} description={layout.showDescriptions} onFollow={close} />
+          {item.isGroupHeading
+            ? <NavLink item={item} icons={false} onFollow={close} className="nv-heading" />
+            : <NavLink item={item} icons={layout.showIcons} description={layout.showDescriptions} onFollow={close} />}
           {item.children.length > 0 && <Links items={item.children} layout={layout} close={close} />}
         </li>
       ))}
@@ -75,13 +78,10 @@ function FeaturedCard({ child, layout, close }: { child: NavItem; layout: Layout
   );
 }
 
-function Panel({ item, layout, viewport, close }: { item: NavItem; layout: LayoutSettings; viewport: Viewport; close: () => void }) {
+function Panel({ item, layout, close }: { item: NavItem; layout: LayoutSettings; close: () => void }) {
   const { mega } = layout;
-  const featured = item.children.filter((child) => child.featured && !isGroup(child));
-  const rest = item.children.filter((child) => !featured.includes(child));
-  const groups = rest.filter(isGroup);
-  const loose = rest.filter((child) => !isGroup(child));
-  const columns = viewport === 'tablet' ? Math.min(2, layout.megaColumns) : layout.megaColumns;
+  const { featured, groups, loose } = splitMega(item.children, isGroup);
+  const columns = layout.megaColumns;
   const { cta } = layout;
   const hasCta = cta.enabled && (cta.title || cta.text || cta.label || cta.image);
   const aside = featured.length > 0 || hasCta || item.image;
@@ -143,6 +143,6 @@ export function MegaMenu(props: RendererProps) {
     <TopBar {...props}
       className={`nv-megabar width-${layout.megaWidth} panel-${layout.alignment}`}
       panelStyle={{ ['--mega-max' as string]: `${layout.mega.maxWidth}px` }}
-      renderPanel={(item, close) => <Panel item={item} layout={layout} viewport={props.viewport} close={close} />} />
+      renderPanel={(item, close) => <Panel item={item} layout={layout} close={close} />} />
   );
 }

@@ -1,17 +1,31 @@
 import { useState } from 'react';
-import { findItem } from '../model/tree';
-import { BEHAVIOURS, LINK_TYPES, VIEWPORTS, type Behaviour, type LinkType, type Target } from '../model/types';
+import { ancestorIds, findItem } from '../model/tree';
+import { BEHAVIOURS, LINK_TYPES, VIEWPORTS, type Behaviour, type LinkType, type NavItem, type Pattern, type Target } from '../model/types';
 import { ICONS } from '../renderers/icons';
 import { ImageField } from './ImageField';
 import { IconPicker, iconLabel } from './IconPicker';
+import { InfoTip } from './InfoTip';
 import { useStore } from '../state/store';
 import { Field, Toggle, UrlInput } from './common';
 import { LINK_TYPE_LABELS, URL_HINTS } from './FormEditor';
 
 const BEHAVIOUR_LABELS: Record<Behaviour, string> = { link: 'Normal link', dropdown: 'Opens a dropdown', accordion: 'Expands in place' };
 
+/** Why a switch will do nothing where this item sits; empty when it will work. */
+function placementNotes(pattern: Pattern, topLevel: boolean, item: NavItem) {
+  const bar = pattern === 'horizontal' || pattern === 'mega';
+  const featured =
+    pattern !== 'mega' ? 'No effect here: only the mega menu pattern has a featured area.'
+    : topLevel ? 'No effect on a top-level item. Turn it on for a link inside a menu.'
+    : item.isGroupHeading || item.children.length ? 'No effect on a group. Turn it on for a single link.'
+    : '';
+  const heading = bar && topLevel ? 'No effect on a top-level item. Turn it on for an item inside a menu.' : '';
+  return { featured, heading };
+}
+
 export function ItemPanel() {
   const tree = useStore((s) => s.project!.tree);
+  const pattern = useStore((s) => s.project!.pattern);
   const id = useStore((s) => s.selectedId);
   const { patchItem, addItem, addSibling, duplicate, requestDelete } = useStore.getState();
   const item = id ? findItem(tree, id) : undefined;
@@ -20,12 +34,14 @@ export function ItemPanel() {
   if (!item) return <p className="empty">Select an item in the layers or an editor to see its properties.</p>;
   const patch = (p: Parameters<typeof patchItem>[1]) => patchItem(item.id, p);
 
+  const note = placementNotes(pattern, ancestorIds(tree, item.id).length === 0, item);
+
   return (
     // Keyed so half-typed values never carry over to another item.
     <div key={item.id} className="stack-gap">
       <h3>Content</h3>
       <Field label="Label">{(f) => <input id={f} value={item.label} maxLength={120} onChange={(e) => patch({ label: e.target.value })} />}</Field>
-      <Field label="Description">{(f) => <textarea id={f} rows={2} maxLength={300} value={item.description} onChange={(e) => patch({ description: e.target.value })} />}</Field>
+      <Field label="Description" help="A short line under the label in menus. It appears when “Show descriptions” is on.">{(f) => <textarea id={f} rows={2} maxLength={300} value={item.description} onChange={(e) => patch({ description: e.target.value })} />}</Field>
       <div className="two">
         <Field label="Icon">
           {(f) => {
@@ -37,16 +53,20 @@ export function ItemPanel() {
             );
           }}
         </Field>
-        <Field label="Badge">{(f) => <input id={f} value={item.badge} maxLength={24} placeholder="New" onChange={(e) => patch({ badge: e.target.value })} />}</Field>
+        <Field label="Badge" help="A small tag beside the label, such as New or Beta.">{(f) => <input id={f} value={item.badge} maxLength={24} placeholder="New" onChange={(e) => patch({ badge: e.target.value })} />}</Field>
       </div>
       {picking && <IconPicker value={item.icon} onPick={(icon) => patch({ icon })} onClose={() => setPicking(false)} />}
       <ImageField label="Image" value={item.image} onChange={(image) => patch({ image })}
         hint="Shown on featured cards and in the panel’s side area. Uploads are resized in your browser." />
-      <Toggle label="Featured" checked={item.featured} onChange={(featured) => patch({ featured })} />
-      <Toggle label="Use as group heading" checked={item.isGroupHeading} onChange={(isGroupHeading) => patch({ isGroupHeading })} />
+      <Toggle label="Featured" checked={item.featured} onChange={(featured) => patch({ featured })}
+        help="In a mega menu, moves this link into a highlighted side area of its menu. Add an image to show it as a card." />
+      {note.featured && <p className="hint">{note.featured}</p>}
+      <Toggle label="Use as group heading" checked={item.isGroupHeading} onChange={(isGroupHeading) => patch({ isGroupHeading })}
+        help="Shows this item as a small capital heading above the links that follow or sit under it." />
+      {note.heading && <p className="hint">{note.heading}</p>}
 
       <h3>Link</h3>
-      <Field label="Link type">
+      <Field label="Link type" help="Page: a page on your site. External: another website. Anchor: a section of a page. Custom: any other safe address. No link: a label that only groups.">
         {(f) => (
           <select id={f} value={item.linkType} onChange={(e) => patch({ linkType: e.target.value as LinkType })}>
             {LINK_TYPES.map((t) => <option key={t} value={t}>{LINK_TYPE_LABELS[t]}</option>)}
@@ -70,7 +90,7 @@ export function ItemPanel() {
       )}
 
       <h3>Behaviour and visibility</h3>
-      <Field label="Behaviour" hint={<p className="hint">Applies when the item has children.</p>}>
+      <Field label="Behaviour" help="Applies when the item has children. Normal link keeps the item clickable and adds a separate button for its menu. The other two make the whole item open it.">
         {(f) => (
           <select id={f} value={item.behaviour} onChange={(e) => patch({ behaviour: e.target.value as Behaviour })}>
             {BEHAVIOURS.map((b) => <option key={b} value={b}>{BEHAVIOUR_LABELS[b]}</option>)}
@@ -82,6 +102,7 @@ export function ItemPanel() {
         {VIEWPORTS.map((v) => (
           <Toggle key={v} label={v} checked={item.visibility[v]} onChange={(on) => patch({ visibility: { ...item.visibility, [v]: on } })} />
         ))}
+        <InfoTip about="screen sizes" text="Untick a size to leave this item, and everything under it, out of the navigation there." />
       </fieldset>
 
       <div className="row wrap">

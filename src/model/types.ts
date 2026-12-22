@@ -159,7 +159,31 @@ export interface Breakpoints {
   mobile: number;
 }
 
+export interface UtilitySubLink {
+  id: string;
+  label: string;
+  url: string;
+}
+
+export interface UtilityLink extends UtilitySubLink {
+  icon: string;
+  /** When there are any, the entry is a menu (a language switcher, say) instead of a link. */
+  links: UtilitySubLink[];
+}
+
+/** The thin strip above the main navigation: languages, sign in and the like. */
+export interface UtilityNav {
+  enabled: boolean;
+  left: UtilityLink[];
+  right: UtilityLink[];
+}
+
+export const MAX_UTILITY_LINKS = 8;
+export const MAX_UTILITY_SUBLINKS = 30;
+
 export interface LayoutSettings {
+  /** Absent until someone turns it on. */
+  utility?: UtilityNav;
   brand: string;
   alignment: 'start' | 'center' | 'end';
   megaColumns: 2 | 3 | 4;

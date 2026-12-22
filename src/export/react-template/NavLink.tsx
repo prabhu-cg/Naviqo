@@ -9,6 +9,12 @@ export const hideAttributes = (item: NavigationItem) => ({
   'data-hide-tablet': item.show.tablet ? undefined : '',
 });
 
+/** The same, inside the compact menu that tablets and phones share. */
+export const compactHideAttributes = (item: NavigationItem) => ({
+  'data-hide-tablet': item.show.tablet ? undefined : '',
+  'data-hide-mobile': item.show.mobile ? undefined : '',
+});
+
 export function ItemContent({ item, icons = true, description = false }: { item: NavigationItem; icons?: boolean; description?: boolean }) {
   const { config } = useNavigation();
   const showIcon = icons && config.showIcons && hasIcon(item.icon);

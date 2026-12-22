@@ -19,7 +19,7 @@ export function generateJson(model: ExportModel, source: Project): ExportFile[] 
     responsive: {
       breakpoints: model.config.breakpoints,
       phoneVariant: model.config.mobileVariant,
-      note: 'Items list the screen sizes that show them under "show". Widths at or below breakpoints.mobile are phones; at or below breakpoints.tablet are tablets.',
+      note: 'Items list the screen sizes that show them under "show". Widths at or below breakpoints.mobile are phones; at or below breakpoints.tablet are tablets. Tablets and phones use the phone menu.',
     },
     layout: model.config,
     design: {

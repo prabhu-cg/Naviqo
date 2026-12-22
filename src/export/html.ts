@@ -4,7 +4,7 @@ import { escapeAttr, svgMarkup, type SvgNode } from './icons';
 import type { ExportModel, XItem } from './model';
 import script from './html-template/navigation.js?raw';
 import { safeHref } from '../model/url';
-import { distributeGroups, isGroup } from './react-template/utils';
+import { distributeGroups, inheritShow, isGroup, splitMega } from './react-template/utils';
 
 const esc = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const attr = escapeAttr;
@@ -17,6 +17,8 @@ export function navigationFragment(model: ExportModel, icons: Record<string, Svg
     enabled && config.showIcons && icons[item.icon] ? svgMarkup(icons[item.icon], 18, 'nv-icon') : '';
   const hide = (item: XItem, responsive: boolean) =>
     responsive ? `${item.show.desktop ? '' : ' data-hide-desktop'}${item.show.tablet ? '' : ' data-hide-tablet'}` : '';
+
+  const hideCompact = (item: XItem) => `${item.show.tablet ? '' : ' data-hide-tablet'}${item.show.mobile ? '' : ' data-hide-mobile'}`;
 
   const content = (item: XItem, withIcon: boolean, description: boolean) =>
     `<span class="nv-content">${itemIcon(item, withIcon)}<span class="nv-text"><span class="nv-label">${esc(item.label)}${
@@ -35,6 +37,34 @@ export function navigationFragment(model: ExportModel, icons: Record<string, Svg
   const image = (src: string) => (src ? `<img class="nv-image" src="${attr(src)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '');
   const separate = (item: XItem) => item.children.length > 0 && item.behaviour === 'link' && !item.noLink;
 
+  // Utility bar -----------------------------------------------------------------------------------------
+  type Entry = NonNullable<typeof config.utility>['left'][number];
+  const utilityLink = (label: string, href: string, icon = '') =>
+    `<a class="nv-link" href="${attr(href)}"><span class="nv-content">${config.showIcons && icons[icon] ? svgMarkup(icons[icon], 16, 'nv-icon') : ''}<span class="nv-label">${esc(label)}</span></span></a>`;
+
+  function utilityBar(): string {
+    const { utility } = config;
+    if (!utility) return '';
+    const entry = (e: Entry) => {
+      if (!e.links.length) return `<li class="nv-util-item">${utilityLink(e.label, e.href, e.icon)}</li>`;
+      const id = `nv-util-${e.key}`;
+      const icon = config.showIcons && icons[e.icon] ? svgMarkup(icons[e.icon], 16, 'nv-icon') : '';
+      return `<li class="nv-util-item"><button type="button" class="nv-link" data-nv-utility aria-expanded="false" aria-controls="${id}"><span class="nv-content">${icon}<span class="nv-label">${esc(e.label)}</span></span>${glyph('ui-chevron-down', 14)}</button><ul id="${id}" class="nv-list nv-util-menu" hidden>${
+        e.links.map((l) => `<li>${utilityLink(l.label, l.href)}</li>`).join('')}</ul></li>`;
+    };
+    return `<nav class="nv-utility" aria-label="Utility"><ul class="nv-list nv-util-side">${utility.left.map(entry).join('')}</ul><ul class="nv-list nv-util-side nv-util-end">${utility.right.map(entry).join('')}</ul></nav>\n`;
+  }
+
+  /** The same entries as a plain list, for the sidebar and the compact menu. */
+  function utilityStack(): string {
+    const { utility } = config;
+    if (!utility) return '';
+    const items = [...utility.left, ...utility.right].map((e) => (e.links.length
+      ? `<li><span class="nv-util-menu-name">${esc(e.label)}</span><ul class="nv-list">${e.links.map((l) => `<li>${utilityLink(l.label, l.href)}</li>`).join('')}</ul></li>`
+      : `<li>${utilityLink(e.label, e.href, e.icon)}</li>`));
+    return `<div class="nv-util-stack"><ul class="nv-list">${items.join('')}</ul></div>`;
+  }
+
   // Horizontal dropdown and mega menu bar -------------------------------------------------------------
   function dropdownList(items: XItem[]): string {
     return `<ul class="nv-list">${items
@@ -48,7 +78,7 @@ export function navigationFragment(model: ExportModel, icons: Record<string, Svg
 
   function megaLinks(items: XItem[]): string {
     return `<ul class="nv-list">${items
-      .map((item) => `<li${hide(item, true)}>${link(item, { icons: true, description: config.showDescriptions })}${
+      .map((item) => `<li${hide(item, true)}>${item.heading ? link(item, { cls: 'nv-heading' }) : link(item, { icons: true, description: config.showDescriptions })}${
         item.children.length ? megaLinks(item.children) : ''}</li>`)
       .join('')}</ul>`;
   }
@@ -59,10 +89,7 @@ export function navigationFragment(model: ExportModel, icons: Record<string, Svg
 
   function megaPanel(item: XItem): string {
     const { mega, cta } = config;
-    const featured = item.children.filter((c) => c.featured && !isGroup(c));
-    const rest = item.children.filter((c) => !featured.includes(c));
-    const groups = rest.filter(isGroup);
-    const loose = rest.filter((c) => !isGroup(c));
+    const { featured, groups, loose } = splitMega(item.children, isGroup, inheritShow);
     const hasCta = cta.enabled && !!(cta.title || cta.text || cta.label || cta.image);
     const aside = featured.length > 0 || hasCta || !!item.image;
     const lanes = distributeGroups(groups, config.megaColumns, mega.placement);
@@ -95,7 +122,7 @@ export function navigationFragment(model: ExportModel, icons: Record<string, Svg
 
   function topBar(items: XItem[], kind: 'horizontal' | 'mega'): string {
     const cls = kind === 'horizontal' ? 'nv-horizontal' : `nv-megabar width-${config.megaWidth} panel-${config.alignment}`;
-    return `<header class="nv-bar ${cls}">
+    return `${utilityBar()}<header class="nv-bar ${cls}">
 <span class="nv-brand">${esc(config.brand)}</span>
 <nav aria-label="Primary" class="nv-primary align-${config.alignment}" data-nv-menubar>
 <ul class="nv-row">${items.map((item) => {
@@ -130,7 +157,7 @@ export function navigationFragment(model: ExportModel, icons: Record<string, Svg
               ? `${link(item, { icons: true })}<button type="button" class="nv-chevron" data-toggle aria-expanded="${open}" aria-controls="${id}" aria-label="${attr(item.label)} section">${chevron}</button>`
               : `<button type="button" class="nv-link nv-trigger" data-toggle aria-expanded="${open}" aria-controls="${id}">${content(item, true, false)}${chevron}</button>`;
         const initial = !itemIcon(item) ? `<span class="nv-initial" aria-hidden="true">${esc(item.label.slice(0, 1).toUpperCase())}</span>` : '';
-        return `<li${hide(item, o.responsive)}><div class="nv-side-row">${row}${o.label === 'side' ? initial : ''}</div>${
+        return `<li${o.responsive ? hide(item, true) : hideCompact(item)}><div class="nv-side-row">${row}${o.label === 'side' ? initial : ''}</div>${
           has ? `<div id="${id}" class="nv-branch"${open ? '' : ' hidden'}>${branches(item.children, o)}</div>` : ''}</li>`;
       })
       .join('')}</ul>`;
@@ -142,7 +169,7 @@ export function navigationFragment(model: ExportModel, icons: Record<string, Svg
 <div class="nv-side-head"><span class="nv-brand">${esc(config.brand)}</span>
 <button type="button" class="nv-iconbtn" data-sidebar-toggle aria-expanded="${!rail}" aria-label="${rail ? 'Expand sidebar' : 'Collapse sidebar'}" data-label-open="Collapse sidebar" data-label-rail="Expand sidebar">
 <span class="nv-when-open">${glyph('ui-panel-close', 18)}</span><span class="nv-when-rail">${glyph('ui-panel-open', 18)}</span></button></div>
-<nav aria-label="Sidebar">${branches(items, { chevron: 'ui-chevron-right', label: 'side', responsive: true, description: config.showDescriptions })}</nav>
+${utilityStack()}<nav aria-label="Sidebar">${branches(items, { chevron: 'ui-chevron-right', label: 'side', responsive: true, description: config.showDescriptions })}</nav>
 </aside>`;
   }
 
@@ -156,11 +183,11 @@ export function navigationFragment(model: ExportModel, icons: Record<string, Svg
       return parent ? parent.key : '';
     };
     const list = (entries: XItem[], head = '') => `<ul class="nv-list">${head}${entries
-      .map((item) => `<li>${item.children.length
+      .map((item) => `<li${hideCompact(item)}>${item.children.length
         ? `<button type="button" class="nv-link nv-trigger" data-drill-to="${item.key}">${content(item, true, false)}${glyph('ui-chevron-right', 18)}</button>`
         : link(item, { icons: true, description: config.showDescriptions, cls: item.heading ? 'nv-heading' : '' })}</li>`)
       .join('')}</ul>`;
-    const root = `<div data-drill-panel="">${list(items)}</div>`;
+    const root = `<div data-drill-panel="">${list(items)}${utilityStack()}</div>`;
     const panels = all.map((parent) => {
       const all_ = parent.noLink ? '' : `<li>${link(parent, { inner: `All ${esc(parent.label)}` })}</li>`;
       return `<div data-drill-panel="${parent.key}" hidden><div class="nv-drill-head"><button type="button" class="nv-link nv-back" data-drill-to="${parentOf(parent.key)}">${glyph('ui-back', 18)} Back</button><strong>${esc(parent.label)}</strong></div>${list(parent.children, all_)}</div>`;
@@ -175,7 +202,7 @@ export function navigationFragment(model: ExportModel, icons: Record<string, Svg
     if (variant === 'accordion') {
       return `<div class="nv-mobile variant-accordion" data-nv-mobile>${head}
 <button type="button" class="nv-iconbtn" data-nv-open aria-expanded="false" aria-controls="nv-mobile-panel" aria-label="Open menu" data-label-open="Open menu" data-label-close="Close menu"><span class="nv-when-closed">${burger}</span><span class="nv-when-open" hidden>${glyph('ui-close', 22)}</span></button></header>
-<nav id="nv-mobile-panel" class="nv-inline" aria-label="Mobile" hidden>${branches(items, { chevron: 'ui-chevron-down', label: 'acc', responsive: false, description: config.showDescriptions })}</nav>
+<nav id="nv-mobile-panel" class="nv-inline" aria-label="Mobile" hidden>${branches(items, { chevron: 'ui-chevron-down', label: 'acc', responsive: false, description: config.showDescriptions })}${utilityStack()}</nav>
 </div>`;
     }
     return `<div class="nv-mobile variant-${variant}" data-nv-mobile>${head}
@@ -265,7 +292,7 @@ ${model.assets.length ? '| `assets/images/` | Images uploaded in Naviqo. |\n' : 
 
 - Fonts are not bundled. Load the font family used in \`navigation.css\` or change it.
 - Links to other sites open in a new tab only where you chose that; they carry \`rel="noopener noreferrer"\`.
-- Responsive switch points: tablet at ${model.config.breakpoints.tablet}px and phone at ${model.config.breakpoints.mobile}px.
+- The compact menu is used at ${model.config.breakpoints.tablet}px and below. Items can differ between tablet and phone (${model.config.breakpoints.mobile}px and below).
 - The JavaScript never builds markup from text, so link labels cannot inject script.
 `;
   return [

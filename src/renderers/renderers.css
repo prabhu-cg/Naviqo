@@ -11,6 +11,8 @@
 .nv-link.is-static { cursor: default; }
 .nv-link.is-current, .nv-link[aria-expanded='true'] { color: var(--nv-active, var(--nv-accent)); }
 .nv-link.is-active { color: var(--nv-active, var(--nv-accent)); box-shadow: var(--nv-active-shadow, inset 0 -2px 0 var(--nv-accent)); background: var(--nv-active-bg, transparent); }
+/* A menu closes once a link in it is followed, so links inside menus carry no current-page marker behind or under them. */
+.nv-root :is(.nv-panel, .nv-inline, .nv-sheet, .nv-util-menu) .nv-link.is-active:not(.nv-button):not(:hover):not(:focus-visible) { box-shadow: none; background: transparent; }
 .nv-link.is-placeholder .nv-label { text-decoration: underline dashed; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .nv-root :focus-visible { outline: var(--nv-focus-outline, 3px solid var(--nv-accent)); outline-offset: var(--nv-focus-offset, 1px); box-shadow: var(--nv-focus-shadow, none); }
 .nv-chevron, .nv-iconbtn { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; min-height: 40px; flex: none; }
@@ -85,6 +87,19 @@
 .nv-cta { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; padding: 4px; }
 .nv-button.nv-link { background: var(--nv-accent); color: var(--nv-on-accent); }
 .nv-button.nv-link:hover { background: var(--nv-accent); filter: brightness(1.1); }
+
+/* Utility bar: the thin strip above a horizontal or mega menu bar. */
+.nv-utility { position: relative; z-index: 26; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px var(--nv-space); padding: 2px calc(var(--nv-space) * 2); background: color-mix(in srgb, var(--nv-accent) 7%, var(--nv-bg)); border-bottom: 1px solid var(--nv-border); font-size: .86em; }
+.nv-utility .nv-util-side { display: flex; flex-wrap: wrap; align-items: center; gap: var(--nv-gap, 4px); }
+.nv-utility .nv-util-end { margin-left: auto; }
+.nv-utility .nv-link { min-height: 32px; padding-block: 2px; }
+.nv-utility .nv-icon { width: 16px; height: 16px; }
+.nv-util-item { position: relative; }
+.nv-root .nv-util-menu { position: absolute; top: calc(100% + 4px); left: 0; min-width: 180px; max-height: 320px; overflow: auto; padding: 6px; background: var(--nv-panel); border: var(--nv-border-width) solid var(--nv-border); border-radius: var(--nv-radius); box-shadow: var(--nv-shadow); }
+.nv-root .nv-util-end .nv-util-menu { left: auto; right: 0; }
+.nv-util-stack { margin-top: var(--nv-space); padding-top: var(--nv-space); border-top: 1px solid var(--nv-border); font-size: .92em; }
+.nv-util-stack .nv-util-menu-name { display: flex; align-items: center; gap: 8px; padding: var(--nv-space) var(--nv-space) 2px; font-weight: 700; }
+.nv-util-stack ul ul { padding-left: var(--nv-space); }
 
 /* Sidebar */
 .nv-sidebar { width: 270px; flex: none; display: flex; flex-direction: column; background: var(--nv-bg); border-right: var(--nv-border-width) solid var(--nv-border); padding: var(--nv-space); overflow: auto; }

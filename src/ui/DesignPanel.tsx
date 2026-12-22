@@ -6,6 +6,7 @@ import {
 import { useStore } from '../state/store';
 import { FONT_LABELS, resolveTokens, THEMES } from '../theme/themes';
 import { ColourField, Field, Range, Section, Toggle } from './common';
+import { UtilityPanel } from './UtilityPanel';
 
 const COLOURS = [
   ['background', 'Background'], ['text', 'Text'], ['accent', 'Accent'], ['panelBackground', 'Menu panel'], ['borderColor', 'Border colour'],
@@ -13,11 +14,11 @@ const COLOURS = [
 
 const cap = (v: string) => v[0].toUpperCase() + v.slice(1).replace(/-/g, ' ');
 
-function Select<T extends string>({ label, value, options, onChange, names }: {
-  label: string; value: T; options: readonly T[]; onChange(value: T): void; names?: Partial<Record<T, string>>;
+function Select<T extends string>({ label, value, options, onChange, names, help }: {
+  help?: string; label: string; value: T; options: readonly T[]; onChange(value: T): void; names?: Partial<Record<T, string>>;
 }) {
   return (
-    <Field label={label}>
+    <Field label={label} help={help}>
       {(f) => (
         <select id={f} value={value} onChange={(e) => onChange(e.target.value as T)}>
           {options.map((o) => <option key={o} value={o}>{names?.[o] ?? cap(o)}</option>)}
@@ -39,7 +40,7 @@ export function DesignPanel() {
 
   return (
     <div className="stack-gap">
-      <Field label="Navigation pattern">
+      <Field label="Navigation pattern" help="How the same items are laid out on desktop. Changing it never changes your items.">
         {(f) => (
           <select id={f} value={pattern} onChange={(e) => setMeta({ pattern: e.target.value as Pattern })}>
             {PATTERNS.map((p) => <option key={p} value={p}>{PATTERN_LABELS[p]}</option>)}
@@ -57,7 +58,7 @@ export function DesignPanel() {
             names={{ start: 'Left', center: 'Centre', end: 'Right' }} onChange={(alignment) => setLayout({ alignment: alignment as LayoutSettings['alignment'] })} />
         )}
         {pattern === 'sidebar' && <Toggle label="Start collapsed" checked={layout.sidebarCollapsed} onChange={(sidebarCollapsed) => setLayout({ sidebarCollapsed })} />}
-        <Select<MobileVariant> label={pattern === 'mobile' ? 'Mobile style' : 'Menu style on phones'} value={layout.mobileVariant}
+        <Select<MobileVariant> help="The compact menu behind the menu button. Drawer slides in from the side, Full screen covers the page, Accordion opens under the header." label={pattern === 'mobile' ? 'Mobile style' : 'Menu style on tablets and phones'} value={layout.mobileVariant}
           options={MOBILE_VARIANTS} names={{ drawer: 'Drawer', fullscreen: 'Full screen', accordion: 'Accordion' }} onChange={(mobileVariant) => setLayout({ mobileVariant })} />
         <Toggle label="Show icons" checked={layout.showIcons} onChange={(showIcons) => setLayout({ showIcons })} />
         <Toggle label="Show descriptions" checked={layout.showDescriptions} onChange={(showDescriptions) => setLayout({ showDescriptions })} />
@@ -65,6 +66,10 @@ export function DesignPanel() {
           <Select<IconPlacement> label="Icon placement" value={layout.iconPlacement} options={ICON_PLACEMENTS}
             names={{ left: 'Before the label', top: 'Above the label', right: 'After the label' }} onChange={(iconPlacement) => setLayout({ iconPlacement })} />
         )}
+      </Section>
+
+      <Section title="Utility bar">
+        <UtilityPanel />
       </Section>
 
       <Section title="Theme" defaultOpen>
@@ -126,7 +131,7 @@ export function DesignPanel() {
           <ColourField auto label="Hover text" value={t.hoverText} fallback={t.text} onChange={set('hoverText')} />
         </div>
         <h4>Keyboard focus</h4>
-        <Select<FocusStyle> label="Focus style" value={t.focusStyle} options={FOCUS_STYLES} names={{ ring: 'Ring', underline: 'Underline', none: 'None (not recommended)' }} onChange={set('focusStyle')} />
+        <Select<FocusStyle> label="Focus style" help="The outline keyboard users see on the item they are on. Removing it makes the menu very hard to use without a mouse." value={t.focusStyle} options={FOCUS_STYLES} names={{ ring: 'Ring', underline: 'Underline', none: 'None (not recommended)' }} onChange={set('focusStyle')} />
         {t.focusStyle !== 'none' && (
           <>
             <ColourField auto label="Focus colour" value={t.focusColor} fallback={t.accent} onChange={set('focusColor')} />
@@ -135,7 +140,7 @@ export function DesignPanel() {
           </>
         )}
         <h4>Active and selected</h4>
-        <Select<ActiveIndicator> label="Current page marker" value={t.activeIndicator} options={ACTIVE_INDICATORS}
+        <Select<ActiveIndicator> label="Current page marker" help="Marks the page the visitor is on, in the main bar and sidebar. Links inside an open menu only change colour." value={t.activeIndicator} options={ACTIVE_INDICATORS}
           names={{ underline: 'Underline', pill: 'Pill', tint: 'Tint', none: 'None' }} onChange={set('activeIndicator')} />
         <div className="two">
           <ColourField auto label="Active colour" value={t.activeColor} fallback={t.accent} onChange={set('activeColor')} />
@@ -153,14 +158,13 @@ export function DesignPanel() {
 
       <Section title="Header">
         {n('headerHeight', 'Header height', 48, 120, 2, 'px')}
-        <Select<HeaderPosition> label="Position" value={t.headerPosition} options={HEADER_POSITIONS}
+        <Select<HeaderPosition> label="Position" help="Whether the header scrolls away with the page or stays in view. Scroll the desktop preview to try it." value={t.headerPosition} options={HEADER_POSITIONS}
           names={{ static: 'Static (scrolls away)', sticky: 'Sticky (stays at the top)', floating: 'Floating (inset, rounded)' }} onChange={set('headerPosition')} />
       </Section>
 
       <Section title="Breakpoints">
-        <p className="hint">Pages at or below these widths use the tablet or mobile layout. Test them with the width slider in the preview.</p>
-        <Range label="Tablet layout up to" value={layout.breakpoints.tablet} min={700} max={1400} step={10} unit="px" onChange={(tablet) => setBreakpoints({ tablet })} />
-        <Range label="Mobile layout up to" value={layout.breakpoints.mobile} min={360} max={900} step={10} unit="px" onChange={(mobile) => setBreakpoints({ mobile })} />
+        <Range label="Tablet layout up to" help="At or below this width the navigation becomes the compact menu. Try it with the width slider in the preview." value={layout.breakpoints.tablet} min={700} max={1400} step={10} unit="px" onChange={(tablet) => setBreakpoints({ tablet })} />
+        <Range label="Mobile layout up to" help="At or below this width a page counts as a phone. It decides which items show, following each item’s “Show on” ticks." value={layout.breakpoints.mobile} min={360} max={900} step={10} unit="px" onChange={(mobile) => setBreakpoints({ mobile })} />
       </Section>
 
       <button type="button" className="btn small" disabled={!Object.keys(design.overrides).length} onClick={() => resetTokens(Object.keys(design.overrides) as (keyof DesignTokens)[])}>

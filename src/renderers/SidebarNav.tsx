@@ -2,6 +2,7 @@ import { ChevronRight, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { NavItem } from '../model/types';
 import { ICONS } from './icons';
+import { UtilityStack } from './Utility';
 import { containsId, ItemContent, NavLink, useNav, type RendererProps } from './shared';
 
 interface ListProps {
@@ -79,6 +80,7 @@ export function SidebarNav(props: RendererProps) {
           {collapsed ? <PanelLeftOpen size={18} aria-hidden /> : <PanelLeftClose size={18} aria-hidden />}
         </button>
       </div>
+      {!collapsed && <UtilityStack layout={layout} />}
       <nav aria-label="Sidebar">
         {collapsed ? (
           <ul className="nv-list">

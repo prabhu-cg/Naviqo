@@ -25,7 +25,7 @@ export const PATTERN_INFO: PatternInfo[] = [
     avoid: ['The row would wrap or need tiny text', 'Sub-menus run three or more levels deep'],
     benefits: ['Familiar and quick to scan', 'Takes little vertical space'],
     limits: ['Room runs out quickly', 'Long labels crowd the row'],
-    responsive: 'Check tablet widths, where labels often wrap first. On phones the row becomes your chosen mobile menu.',
+    responsive: 'On tablets and phones the row becomes your chosen mobile menu.',
     examples: 'Small business sites, portfolios, early-stage product sites.',
   },
   {
@@ -49,7 +49,7 @@ export const PATTERN_INFO: PatternInfo[] = [
     avoid: ['The site is a short marketing site', 'Content needs the full page width'],
     benefits: ['Handles depth well', 'Keeps location visible', 'Grows without redesign'],
     limits: ['Uses horizontal space', 'Long trees need scrolling'],
-    responsive: 'Collapse to a rail on tablets and switch to a drawer or accordion on phones.',
+    responsive: 'Switch to a drawer, full screen or accordion menu on tablets and phones.',
     examples: 'Documentation, help centres, web applications.',
   },
   {

@@ -4,7 +4,7 @@ import { flatten } from './tree';
 import { defaultBreakpoints, defaultMega } from './factory';
 import {
   ACTIVE_INDICATORS, BEHAVIOURS, EASINGS, FEATURED_STYLES, FOCUS_STYLES, FONTS, HEADER_POSITIONS, ICON_PLACEMENTS, IMAGE_POSITIONS,
-  LINK_TYPES, MEGA_ITEM_STYLES, MOBILE_VARIANTS, PATTERNS, SCHEMA_VERSION, SHADOWS, TARGETS, THEME_IDS,
+  LINK_TYPES, MAX_UTILITY_LINKS, MAX_UTILITY_SUBLINKS, MEGA_ITEM_STYLES, MOBILE_VARIANTS, PATTERNS, SCHEMA_VERSION, SHADOWS, TARGETS, THEME_IDS,
   type NavItem, type Project,
 } from './types';
 import { hasSafeScheme, isSafeImageUrl, MAX_DATA_IMAGE_CHARS } from './url';
@@ -101,7 +101,12 @@ const breakpoints = z
   .object({ tablet: z.number().int().min(600).max(1800), mobile: z.number().int().min(320).max(1400) })
   .refine((b) => b.mobile < b.tablet, 'the mobile breakpoint must be narrower than the tablet breakpoint');
 
+const utilitySubLink = z.object({ id, label: short, url: link });
+const utilitySide = z.array(utilitySubLink.extend({ icon: short, links: z.array(utilitySubLink).max(MAX_UTILITY_SUBLINKS) })).max(MAX_UTILITY_LINKS);
+const utility = z.object({ enabled: z.boolean(), left: utilitySide, right: utilitySide });
+
 const layout = z.object({
+  utility: utility.optional(),
   brand: short,
   alignment: z.enum(['start', 'center', 'end']),
   megaColumns: z.union([z.literal(2), z.literal(3), z.literal(4)]),

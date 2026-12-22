@@ -97,19 +97,19 @@ const COPY: Record<Pattern, { why: (m: Metrics) => string; strengths: string[]; 
     why: (m) => `You have ${plural(m.primaryCount, 'primary item')} across ${plural(m.depth, 'level')}, which a single row can show up front.`,
     strengths: ['Familiar and quick to scan', 'Keeps every primary choice visible', 'Takes little vertical space'],
     limitations: ['Rows get crowded beyond about six items', 'Deep levels become indented lists inside a dropdown'],
-    responsive: 'Collapses to your chosen mobile menu on small screens. Check that labels fit on one line on tablet.',
+    responsive: 'Collapses to your chosen mobile menu on tablets and phones. Tablets get the same menu.',
   },
   mega: {
     why: (m) => `Parents hold up to ${plural(m.maxChildren, 'child item')}, with ${Math.round(m.describedShare * 100)}% of nested links described. Columns let people compare them at once.`,
     strengths: ['Shows grouped choices side by side', 'Room for descriptions, icons and a featured area'],
     limitations: ['Needs well-named groups to stay scannable', 'Large panels can feel heavy for small sites'],
-    responsive: 'Columns reduce on tablet. On mobile it becomes your chosen mobile menu, so group order matters.',
+    responsive: 'On tablets and phones it becomes your chosen mobile menu, so group order matters.',
   },
   sidebar: {
     why: (m) => `${plural(m.totalItems, 'item')} nested ${plural(m.depth, 'level')} deep suit a persistent, expandable hierarchy.`,
     strengths: ['Handles deep structures well', 'Shows where you are in the hierarchy', 'Scales as content grows'],
     limitations: ['Takes horizontal space from page content', 'Better for apps and documentation than marketing pages'],
-    responsive: 'Can collapse to a narrow rail on tablet and becomes your chosen mobile menu on phones.',
+    responsive: 'Becomes your chosen mobile menu on tablets and phones.',
   },
   mobile: {
     why: (m) => `A menu button keeps ${plural(m.primaryCount, 'primary item')} out of the way and gives touch users large targets.`,

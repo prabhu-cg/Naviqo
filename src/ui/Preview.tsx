@@ -13,8 +13,8 @@ export function Preview({ full, onToggleFull }: { full?: boolean; onToggleFull?:
   const setViewport = useStore((s) => s.setViewport);
   const previewWidth = useStore((s) => s.previewWidth);
   const setPreviewWidth = useStore((s) => s.setPreviewWidth);
-  const headerMoves = ['sticky', 'floating'].includes(resolveTokens(project.design).headerPosition) && viewport !== 'mobile' && project.pattern !== 'sidebar' && project.pattern !== 'mobile';
-  const fallback = viewport === 'mobile' && project.pattern !== 'mobile';
+  const headerMoves = ['sticky', 'floating'].includes(resolveTokens(project.design).headerPosition) && viewport === 'desktop' && project.pattern !== 'sidebar' && project.pattern !== 'mobile';
+  const fallback = viewport !== 'desktop' && project.pattern !== 'mobile';
 
   return (
     <div className="preview">
@@ -22,7 +22,7 @@ export function Preview({ full, onToggleFull }: { full?: boolean; onToggleFull?:
         <div className="preview-title">
           <h2>Live preview</h2>
           <span className="muted small-text">
-            {fallback ? `Phones use the ${project.layout.mobileVariant} menu` : PATTERN_LABELS[project.pattern]} · {previewWidth ?? VIEWPORT_WIDTHS[viewport]}px
+            {fallback ? `${viewport === 'tablet' ? 'Tablets' : 'Phones'} use the ${project.layout.mobileVariant} menu` : PATTERN_LABELS[project.pattern]} · {previewWidth ?? VIEWPORT_WIDTHS[viewport]}px
           </span>
         </div>
         <div className="segmented" role="group" aria-label="Viewport">

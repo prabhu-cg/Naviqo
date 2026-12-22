@@ -2,25 +2,30 @@ import { ChevronDown } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import type { LinkType } from '../model/types';
 import { checkUrl, hasSafeScheme, isDataImage } from '../model/url';
+import { InfoTip } from './InfoTip';
 
-export function Field({ label, hint, children }: { label: string; hint?: ReactNode; children: (id: string) => ReactNode }) {
+/** `help` adds an info button beside the label. `about` names it when the label carries a changing value. */
+export function Field({ label, hint, help, about = label, children }: {
+  label: string; hint?: ReactNode; help?: string; about?: string; children: (id: string) => ReactNode;
+}) {
   const id = useId();
   return (
     <div className="field">
-      <label htmlFor={id}>{label}</label>
+      {help ? <div className="label-row"><label htmlFor={id}>{label}</label><InfoTip about={about} text={help} /></div> : <label htmlFor={id}>{label}</label>}
       {children(id)}
       {hint}
     </div>
   );
 }
 
-export function Toggle({ label, checked, onChange }: { label: string; checked: boolean; onChange(value: boolean): void }) {
-  return (
+export function Toggle({ label, checked, onChange, help }: { label: string; checked: boolean; onChange(value: boolean): void; help?: string }) {
+  const toggle = (
     <label className="toggle">
       <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
       <span>{label}</span>
     </label>
   );
+  return help ? <div className="label-row">{toggle}<InfoTip about={label} text={help} /></div> : toggle;
 }
 
 /**
@@ -128,11 +133,11 @@ export function ConfirmDialog({ title, body, confirmLabel, onConfirm, onCancel }
 }
 
 /** A labelled slider with a live value. `unit` is appended to the value shown. */
-export function Range({ label, value, min, max, step = 1, unit = '', onChange }: {
-  label: string; value: number; min: number; max: number; step?: number; unit?: string; onChange(value: number): void;
+export function Range({ label, value, min, max, step = 1, unit = '', help, onChange }: {
+  help?: string; label: string; value: number; min: number; max: number; step?: number; unit?: string; onChange(value: number): void;
 }) {
   return (
-    <Field label={`${label}: ${Number.isInteger(step) ? value : value.toFixed(2)}${unit}`}>
+    <Field label={`${label}: ${Number.isInteger(step) ? value : value.toFixed(2)}${unit}`} help={help} about={label}>
       {(f) => <input id={f} type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} />}
     </Field>
   );

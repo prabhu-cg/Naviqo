@@ -9,8 +9,8 @@ import './renderers.css';
 
 const RENDERERS = { horizontal: HorizontalNav, mega: MegaMenu, sidebar: SidebarNav, mobile: MobileNav };
 
-/** Any navigation model can be shown with any pattern. Phones always use the mobile renderer. */
-export const effectivePattern = (pattern: Pattern, viewport: Viewport): Pattern => (viewport === 'mobile' ? 'mobile' : pattern);
+/** Any navigation model can be shown with any pattern. Tablets and phones always use the mobile renderer. */
+export const effectivePattern = (pattern: Pattern, viewport: Viewport): Pattern => (viewport === 'desktop' ? pattern : 'mobile');
 
 export function NavRenderer({ pattern, tree, layout, viewport }: { pattern: Pattern; tree: NavItem[]; layout: LayoutSettings; viewport: Viewport }) {
   const visible = useMemo(() => visibleTree(tree, viewport), [tree, viewport]);

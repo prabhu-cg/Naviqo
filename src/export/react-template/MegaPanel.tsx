@@ -1,7 +1,7 @@
 import { useNavigation } from './context';
 import { hideAttributes, NavImage, NavLink, PromoLink } from './NavLink';
 import type { NavigationItem } from './types';
-import { distributeGroups, isGroup } from './utils';
+import { distributeGroups, inheritShow, isGroup, splitMega } from './utils';
 
 function Links({ items, close }: { items: NavigationItem[]; close: () => void }) {
   const { config } = useNavigation();
@@ -9,7 +9,9 @@ function Links({ items, close }: { items: NavigationItem[]; close: () => void })
     <ul className="nv-list">
       {items.map((item) => (
         <li key={item.key} {...hideAttributes(item)}>
-          <NavLink item={item} icons description={config.showDescriptions} onFollow={close} />
+          {item.heading
+            ? <NavLink item={item} icons={false} onFollow={close} className="nv-heading" />
+            : <NavLink item={item} icons description={config.showDescriptions} onFollow={close} />}
           {item.children.length > 0 && <Links items={item.children} close={close} />}
         </li>
       ))}
@@ -20,10 +22,7 @@ function Links({ items, close }: { items: NavigationItem[]; close: () => void })
 export function MegaPanel({ item, close }: { item: NavigationItem; close: () => void }) {
   const { config } = useNavigation();
   const { mega, cta } = config;
-  const featured = item.children.filter((child) => child.featured && !isGroup(child));
-  const rest = item.children.filter((child) => !featured.includes(child));
-  const groups = rest.filter(isGroup);
-  const loose = rest.filter((child) => !isGroup(child));
+  const { featured, groups, loose } = splitMega(item.children, isGroup, inheritShow);
   const hasCta = cta.enabled && !!(cta.title || cta.text || cta.label || cta.image);
   const aside = featured.length > 0 || hasCta || !!item.image;
   const lanes = distributeGroups(groups, config.megaColumns, mega.placement);

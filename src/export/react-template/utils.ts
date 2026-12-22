@@ -2,9 +2,48 @@ import type { NavigationItem } from './types';
 
 export const isGroup = (item: NavigationItem) => item.heading || item.children.length > 0;
 
-/** Items shown on phones. */
+/**
+ * Splits a mega menu's items into featured links, groups and loose links. A featured link is lifted out of
+ * whichever level it sits on. What counts as a group is decided first, so a group stays a group even when
+ * all of its links are featured.
+ */
+export function splitMega<T extends { featured: boolean; children: T[] }>(
+  children: T[], isGroupItem: (item: T) => boolean, lift: (item: T, parent: T) => T = (item) => item,
+): { featured: T[]; groups: T[]; loose: T[] } {
+  const featured: T[] = [];
+  const strip = (parent: T): T => ({
+    ...parent,
+    children: parent.children.flatMap((child) => {
+      const item = lift(child, parent);
+      if (item.featured && !isGroupItem(item)) {
+        featured.push(item);
+        return [];
+      }
+      return [strip(item)];
+    }),
+  });
+  const groups: T[] = [];
+  const loose: T[] = [];
+  for (const child of children) {
+    if (isGroupItem(child)) groups.push(strip(child));
+    else (child.featured ? featured : loose).push(child);
+  }
+  return { featured, groups, loose };
+}
+
+/** A link lifted out of its group stays hidden wherever the group is hidden. */
+export const inheritShow = (item: NavigationItem, parent: NavigationItem): NavigationItem => ({
+  ...item,
+  show: {
+    desktop: item.show.desktop && parent.show.desktop,
+    tablet: item.show.tablet && parent.show.tablet,
+    mobile: item.show.mobile && parent.show.mobile,
+  },
+});
+
+/** Items shown in the compact menu, on tablets or phones. */
 export const forPhone = (items: NavigationItem[]): NavigationItem[] =>
-  items.filter((i) => i.show.mobile).map((i) => ({ ...i, children: forPhone(i.children) }));
+  items.filter((i) => i.show.mobile || i.show.tablet).map((i) => ({ ...i, children: forPhone(i.children) }));
 
 /** Items shown on tablets or desktops. The stylesheet then hides the ones that are not for the current width. */
 export const forWide = (items: NavigationItem[]): NavigationItem[] =>

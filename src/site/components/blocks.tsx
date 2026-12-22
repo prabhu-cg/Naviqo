@@ -110,7 +110,7 @@ export function Viewports() {
     <div className="stack">
       <div className="controls">
         <div className="control">
-          <label htmlFor="vp-pattern">Desktop and tablet pattern</label>
+          <label htmlFor="vp-pattern">Desktop pattern</label>
           <select id="vp-pattern" value={pattern} onChange={(e) => setPattern(e.target.value as Pattern)}>
             <option value="horizontal">Horizontal with dropdowns</option>
             <option value="mega">Mega menu</option>

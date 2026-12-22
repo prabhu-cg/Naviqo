@@ -38,7 +38,20 @@ export interface PromoBanner {
   tone: 'accent' | 'neutral';
 }
 
+export interface UtilitySubLink {
+  key: string;
+  label: string;
+  href: string;
+}
+
+/** An entry in the utility bar. With `links` it is a menu, such as a language switcher. */
+export interface UtilityEntry extends UtilitySubLink {
+  icon: string;
+  links: UtilitySubLink[];
+}
+
 export interface NavigationConfig {
+  utility?: { left: UtilityEntry[]; right: UtilityEntry[] };
   brand: string;
   /** The pattern used on wide screens. */
   pattern: 'horizontal' | 'mega' | 'sidebar';

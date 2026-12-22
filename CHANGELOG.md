@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+**Added**
+- **Property help:** info buttons with tooltips on the settings that need explaining, in the Item, Design and Mega tabs.
+- **Utility bar:** an optional strip above the menu with a left and a right side, for links, a language menu and sign in. Off by default (Design tab, Utility bar). On tablets and phones, and in the sidebar pattern, its entries sit inside the menu. Included in the HTML and React exports.
+
+**Changed**
+- Tablets now use the same compact menu as phones, in the preview and in exported code.
+- A link inside a dropdown or mega menu no longer gets the current-page underline or pill.
+- **Featured** and **Use as group heading** now work at any depth in a mega menu, and the Item tab says what each will do for the selected item.
+
 ## 2.0.0 — Delivery platform (phase 1: everything that runs in the browser)
 
 **Added**

@@ -5,7 +5,7 @@
 import { FONT_STACKS, resolveTokens, tokenStyle } from '../theme/themes';
 import { flatten } from '../model/tree';
 import { isDataImage, isSafeImageUrl, safeHref } from '../model/url';
-import type { LayoutSettings, NavItem, Pattern, Project } from '../model/types';
+import type { LayoutSettings, NavItem, Pattern, Project, UtilityLink } from '../model/types';
 import type { NavigationConfig } from './react-template/types';
 import type { ExportFile, ExportOptions } from './types';
 
@@ -22,7 +22,7 @@ export interface ExportModel {
   items: XItem[];
   /** Navigation for wide screens (items visible on desktop or tablet). */
   desktop: XItem[];
-  /** Navigation for phones. */
+  /** Navigation for the compact menu used on tablets and phones. */
   mobile: XItem[];
   /** Design tokens as `--nv-*` custom properties. */
   vars: Record<string, string>;
@@ -107,7 +107,7 @@ export function buildModel(source: Project, options: ExportOptions, imageBase: s
     items.filter(keep).map((i) => ({ ...i, children: prune(i.children, keep) }));
   const all = project.tree.map(convert);
   const desktop = prune(all, (i) => i.show.desktop || i.show.tablet);
-  const mobile = prune(all, (i) => i.show.mobile);
+  const mobile = prune(all, (i) => i.show.mobile || i.show.tablet);
 
   const layout = structuredClone(project.layout);
   layout.mega.banner.image = image(layout.mega.banner.image);
@@ -123,6 +123,22 @@ export function buildModel(source: Project, options: ExportOptions, imageBase: s
 
   const vars = Object.fromEntries(Object.entries(tokenStyle(project.design)).map(([k, v]) => [k, String(v)]));
   vars['--nv-font'] = SAFE_FONT_STACKS[resolveTokens(project.design).font] ?? FONT_STACKS.system;
+
+  const utilitySide = (side: UtilityLink[], prefix: string) =>
+    side.filter((entry) => entry.label.trim()).map((entry, i) => {
+      const key = `${prefix}${i + 1}`;
+      if (entry.icon) icons.add(entry.icon);
+      return {
+        key,
+        label: entry.label.trim(),
+        icon: entry.icon,
+        href: safeHref(entry.url, 'custom'),
+        links: entry.links.filter((l) => l.label.trim()).map((l, j) => ({ key: `${key}-${j + 1}`, label: l.label.trim(), href: safeHref(l.url, 'custom') })),
+      };
+    });
+  const utility = layout.utility?.enabled
+    ? { left: utilitySide(layout.utility.left, 'ul'), right: utilitySide(layout.utility.right, 'ur') }
+    : undefined;
 
   const pattern: NavigationConfig['pattern'] = project.pattern === 'mobile' ? 'horizontal' : project.pattern;
   const config: NavigationConfig = {
@@ -149,6 +165,7 @@ export function buildModel(source: Project, options: ExportOptions, imageBase: s
       banner: layout.mega.banner,
     },
     cta: layout.cta,
+    ...(utility && (utility.left.length || utility.right.length) ? { utility } : {}),
   };
 
   return {

@@ -2,8 +2,9 @@ import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent }
 import { useNavigation } from './context';
 import { focusables, useOpenSet } from './hooks';
 import { Icon } from './icons';
-import { hasSeparateLink, ItemContent, NavLink } from './NavLink';
+import { compactHideAttributes, hasSeparateLink, ItemContent, NavLink } from './NavLink';
 import type { NavigationItem } from './types';
+import { UtilityStack } from './Utility';
 import { find } from './utils';
 
 /** Sections expand in place, to any depth. */
@@ -18,7 +19,7 @@ function Accordion({ items, close }: { items: NavigationItem[]; close: () => voi
         const id = `${uid}-acc-${item.key}`;
         const chevron = <Icon name="ui-chevron-down" className="nv-turn" />;
         return (
-          <li key={item.key}>
+          <li key={item.key} {...compactHideAttributes(item)}>
             <div className="nv-side-row">
               {item.heading ? (
                 <NavLink item={item} icons className="nv-heading" onFollow={close} />
@@ -78,7 +79,7 @@ function DrillDown({ items, close }: { items: NavigationItem[]; close: () => voi
       <ul className="nv-list" ref={listRef}>
         {current && !current.noLink && <li><NavLink item={current} onFollow={close}>All {current.label}</NavLink></li>}
         {shown.map((item) => (
-          <li key={item.key}>
+          <li key={item.key} {...compactHideAttributes(item)}>
             {item.children.length ? (
               <button type="button" className="nv-link nv-trigger" onClick={() => go([...path, item.key])}>
                 <ItemContent item={item} />
@@ -90,6 +91,7 @@ function DrillDown({ items, close }: { items: NavigationItem[]; close: () => voi
           </li>
         ))}
       </ul>
+      {!current && <UtilityStack close={close} />}
     </>
   );
 }
@@ -151,7 +153,7 @@ export function MobileMenu({ items }: { items: NavigationItem[] }) {
         </button>
       </header>
       {open && !overlay && (
-        <nav id={panelId} aria-label="Mobile" className="nv-inline"><Accordion items={items} close={close} /></nav>
+        <nav id={panelId} aria-label="Mobile" className="nv-inline"><Accordion items={items} close={close} /><UtilityStack close={close} /></nav>
       )}
       {open && overlay && (
         <div className="nv-overlay">

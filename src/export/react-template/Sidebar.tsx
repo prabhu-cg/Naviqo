@@ -4,6 +4,7 @@ import { useOpenSet } from './hooks';
 import { hasIcon, Icon } from './icons';
 import { hasSeparateLink, hideAttributes, ItemContent, NavLink } from './NavLink';
 import type { NavigationItem } from './types';
+import { UtilityStack } from './Utility';
 
 function Branches({ items, open, toggle }: { items: NavigationItem[]; open: ReadonlySet<string>; toggle(key: string): void }) {
   const { config, uid } = useNavigation();
@@ -60,6 +61,7 @@ export function Sidebar({ items }: { items: NavigationItem[] }) {
           <Icon name={rail ? 'ui-panel-open' : 'ui-panel-close'} />
         </button>
       </div>
+      {!rail && <UtilityStack />}
       <nav aria-label="Sidebar">
         <Branches items={items} open={sections.open} toggle={(key) => { if (rail) { setRail(false); sections.add(key); } else sections.toggle(key); }} />
       </nav>

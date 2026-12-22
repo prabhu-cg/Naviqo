@@ -1,6 +1,7 @@
 import { ArrowLeft, ChevronDown, ChevronRight, Menu, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import type { NavItem } from '../model/types';
+import { UtilityStack } from './Utility';
 import { ItemContent, NavLink, useNav, type RendererProps } from './shared';
 
 function findIn(items: NavItem[], id: string): NavItem | undefined {
@@ -107,6 +108,7 @@ function DrillDown({ props, close }: { props: RendererProps; close(): void }) {
           </li>
         ))}
       </ul>
+      {!current && <UtilityStack layout={layout} close={close} />}
     </>
   );
 }
@@ -165,6 +167,7 @@ export function MobileNav(props: RendererProps) {
       {open && !overlay && (
         <nav id={panelId} aria-label="Mobile" className="nv-inline">
           <Accordion items={props.tree} props={props} close={close} />
+          <UtilityStack layout={layout} close={close} />
         </nav>
       )}
       {open && overlay && (

@@ -101,7 +101,7 @@ test('all three mobile styles open and close', async ({ page }) => {
   await create(page, 'Online shop');
   await page.getByRole('tab', { name: 'Design' }).click();
   for (const style of ['drawer', 'fullscreen', 'accordion']) {
-    await page.getByLabel('Mobile style').selectOption(style);
+    await page.getByLabel('Mobile style', { exact: true }).selectOption(style);
     await preview(page).getByRole('button', { name: 'Open menu' }).click();
     await preview(page).getByRole('button', { name: 'Shop' }).click();
     await expect(preview(page).getByRole('link', { name: 'Garden' })).toBeVisible();

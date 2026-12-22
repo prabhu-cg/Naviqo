@@ -44,14 +44,14 @@ test('the width slider switches layouts at the breakpoints', async ({ page }) =>
 test('the audit explains a problem and the fix removes it', async ({ page }) => {
   await tab(page, 'Design');
   await page.getByText('Hover, focus and active', { exact: true }).click();
-  await page.getByLabel('Focus style').selectOption('none');
+  await page.getByLabel('Focus style', { exact: true }).selectOption('none');
   await tab(page, /Checks/);
   await expect(page.getByText('Keyboard focus is invisible')).toBeVisible();
   await page.getByText('Why it matters and how to fix it').first().click();
   await expect(page.getByText('Suggested fix.').first()).toBeVisible();
   await tab(page, 'Design');
   await page.getByText('Hover, focus and active', { exact: true }).click();
-  await page.getByLabel('Focus style').selectOption('ring');
+  await page.getByLabel('Focus style', { exact: true }).selectOption('ring');
   await tab(page, /Checks/);
   await expect(page.getByText('Keyboard focus is invisible')).toHaveCount(0);
 });
@@ -128,7 +128,7 @@ test('sticky and floating headers stay in view when the preview scrolls; static 
   await tab(page, 'Design');
   await page.getByText('Header', { exact: true }).click();
   for (const position of ['sticky', 'floating']) {
-    await page.getByLabel('Position').selectOption(position);
+    await page.getByLabel('Position', { exact: true }).selectOption(position);
     await scroll();
     const top = await barTop();
     expect(top, position).toBeGreaterThanOrEqual(0);

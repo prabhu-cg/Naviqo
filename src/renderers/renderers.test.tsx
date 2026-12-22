@@ -51,12 +51,10 @@ describe('mega menu layouts', () => {
     expect(container.querySelector('[data-column="4"]')!.textContent).toContain(group.label);
   });
 
-  it('shows two columns on a tablet even when four are set', async () => {
-    const p = saas();
-    p.layout = layoutWith(p, { megaColumns: 4 });
-    const { container } = show(p, 'tablet');
-    await openFirstPanel();
-    expect(container.querySelectorAll('.nv-lane')).toHaveLength(2);
+  it('uses the compact menu on a tablet, like a phone', () => {
+    const { container } = show(saas(), 'tablet');
+    expect(container.querySelector('.nv-mobile')).toBeInTheDocument();
+    expect(container.querySelector('.nv-megabar')).not.toBeInTheDocument();
   });
 
   it('supports full-width and constrained panels', () => {

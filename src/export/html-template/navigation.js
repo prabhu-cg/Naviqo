@@ -95,6 +95,39 @@
     });
   }
 
+  /* Utility bar menus, such as a language switcher ------------------------------------------------- */
+  function setupUtility(bar) {
+    var triggers = all('[data-nv-utility]', bar);
+    function set(trigger, open) {
+      trigger.setAttribute('aria-expanded', String(open));
+      document.getElementById(trigger.getAttribute('aria-controls')).hidden = !open;
+    }
+    function closeAll(except) {
+      triggers.forEach(function (trigger) { if (trigger !== except) set(trigger, false); });
+    }
+    bar.addEventListener('click', function (event) {
+      var trigger = event.target.closest('[data-nv-utility]');
+      if (trigger) {
+        closeAll(trigger);
+        set(trigger, trigger.getAttribute('aria-expanded') !== 'true');
+      } else if (event.target.closest('a[href]')) closeAll();
+    });
+    function outside(event) {
+      if (!bar.contains(event.target)) closeAll();
+    }
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('focusin', outside);
+    bar.addEventListener('keydown', function (event) {
+      if (event.key !== 'Escape') return;
+      triggers.forEach(function (trigger) {
+        if (trigger.getAttribute('aria-expanded') !== 'true') return;
+        event.preventDefault();
+        set(trigger, false);
+        trigger.focus();
+      });
+    });
+  }
+
   /* Sidebar and accordion sections ------------------------------------------------------------------ */
   function setupToggles(root) {
     root.addEventListener('click', function (event) {
@@ -249,6 +282,7 @@
 
   function init(root) {
     all('[data-nv-menubar]', root).forEach(setupMenuBar);
+    all('.nv-utility', root).forEach(setupUtility);
     setupToggles(root);
     all('[data-nv-sidebar]', root).forEach(setupSidebar);
     all('[data-nv-mobile]', root).forEach(setupMobile);

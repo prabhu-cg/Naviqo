@@ -54,8 +54,12 @@ export function buildCss(model: ExportModel): string {
     `.nv-loose > .nv-list { grid-template-columns: repeat(${columns}, minmax(0, 1fr)); }`,
   ];
   if (hasDesktop && hasMobile) {
-    rules.push(`@media (max-width: ${breakpoints.mobile}px) { .nv-desktop { display: none; } }`);
-    rules.push(`@media (min-width: ${breakpoints.mobile + 1}px) { .nv-phone { display: none; } }`);
+    rules.push(`@media (max-width: ${breakpoints.tablet}px) { .nv-desktop { display: none; } }`);
+    rules.push(`@media (min-width: ${breakpoints.tablet + 1}px) { .nv-phone { display: none; } }`);
+  }
+  if (hasMobile) {
+    rules.push(`@media (max-width: ${breakpoints.mobile}px) { [data-hide-mobile] { display: none; } }`);
+    rules.push(`@media (min-width: ${breakpoints.mobile + 1}px) and (max-width: ${breakpoints.tablet}px) { [data-hide-tablet] { display: none; } }`);
   }
   if (hasDesktop) {
     rules.push(`@media (min-width: ${breakpoints.tablet + 1}px) { [data-hide-desktop] { display: none; } }`);
