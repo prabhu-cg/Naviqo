@@ -15,9 +15,7 @@ export function TopBar({ items, kind, renderPanel }: {
   const close = () => menu.setOpenId(null);
   const barClass = kind === 'horizontal' ? 'nv-horizontal' : `nv-megabar width-${config.megaWidth} panel-${config.alignment}`;
 
-  return (
-    <>
-    <UtilityBar />
+  const bar = (
     <header className={`nv-bar ${barClass}`}>
       <span className="nv-brand">{config.brand}</span>
       <nav aria-label="Primary" className={`nv-primary align-${config.alignment}`} ref={menu.ref} onKeyDown={menu.onKeyDown}>
@@ -52,6 +50,6 @@ export function TopBar({ items, kind, renderPanel }: {
         </ul>
       </nav>
     </header>
-    </>
   );
+  return config.utility ? <div className="nv-head"><UtilityBar />{bar}</div> : bar;
 }

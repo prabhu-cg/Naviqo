@@ -158,7 +158,7 @@ export function DesignPanel() {
 
       <Section title="Header">
         {n('headerHeight', 'Header height', 48, 120, 2, 'px')}
-        <Select<HeaderPosition> label="Position" help="Whether the header scrolls away with the page or stays in view. Scroll the desktop preview to try it." value={t.headerPosition} options={HEADER_POSITIONS}
+        <Select<HeaderPosition> label="Position" help="Whether the header, with the utility bar if it is on, scrolls away with the page or stays in view. Scroll the desktop preview to try it." value={t.headerPosition} options={HEADER_POSITIONS}
           names={{ static: 'Static (scrolls away)', sticky: 'Sticky (stays at the top)', floating: 'Floating (inset, rounded)' }} onChange={set('headerPosition')} />
       </Section>
 

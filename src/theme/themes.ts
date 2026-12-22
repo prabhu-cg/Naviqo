@@ -130,6 +130,8 @@ export function tokenStyle(design: DesignSettings): CSSProperties {
     '--nv-header-h': `${t.headerHeight}px`,
     // `relative` (not `static`) so dropdown panels still position against the bar.
     '--nv-bar-position': t.headerPosition === 'static' ? 'relative' : 'sticky',
+    // A floating header keeps its inset once the page scrolls.
+    '--nv-bar-top': t.headerPosition === 'floating' ? '10px' : '0px',
     '--nv-bar-margin': t.headerPosition === 'floating' ? '10px 12px 0' : '0',
     '--nv-bar-radius': t.headerPosition === 'floating' ? 'var(--nv-radius)' : '0',
     '--nv-bar-shadow': t.headerPosition === 'floating' ? 'var(--nv-shadow)' : 'none',

@@ -53,6 +53,13 @@ describe('utility bar', () => {
     expect(screen.getByRole('button', { name: 'English' }).querySelector('.nv-icon')).toBeInTheDocument();
   });
 
+  it('is one header with the menu, so both take the header position', () => {
+    const { container } = show(project());
+    const head = container.querySelector('.nv-head')!;
+    expect(head.querySelector('.nv-utility')).toBeInTheDocument();
+    expect(head.querySelector('.nv-megabar')).toBeInTheDocument();
+  });
+
   it('moves into the compact menu on a tablet', async () => {
     show(project(), 'tablet');
     expect(screen.queryByRole('link', { name: 'Support' })).not.toBeInTheDocument();

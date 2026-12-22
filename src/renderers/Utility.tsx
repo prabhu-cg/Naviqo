@@ -63,6 +63,8 @@ function Menu({ entry }: { entry: UtilityLink }) {
   );
 }
 
+export const hasUtility = (layout: LayoutSettings) => !!sides(layout);
+
 /** The thin strip above a horizontal or mega menu bar. */
 export function UtilityBar({ layout }: { layout: LayoutSettings }) {
   const shown = sides(layout);

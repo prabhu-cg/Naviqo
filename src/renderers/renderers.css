@@ -31,7 +31,11 @@
 .nv-heading { font-size: .8em; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
 
 /* Horizontal and mega bar */
-.nv-bar { display: flex; align-items: center; gap: calc(var(--nv-space) * 2); padding: var(--nv-space) calc(var(--nv-space) * 2); min-height: var(--nv-header-h, 64px); box-sizing: border-box; background: var(--nv-bg); border-bottom: var(--nv-border-width) solid var(--nv-border); position: var(--nv-bar-position, static); top: 0; z-index: 25; margin: var(--nv-bar-margin, 0); border-radius: var(--nv-bar-radius, 0); box-shadow: var(--nv-bar-shadow, none); }
+.nv-bar { display: flex; align-items: center; gap: calc(var(--nv-space) * 2); padding: var(--nv-space) calc(var(--nv-space) * 2); min-height: var(--nv-header-h, 64px); box-sizing: border-box; background: var(--nv-bg); border-bottom: var(--nv-border-width) solid var(--nv-border); position: var(--nv-bar-position, static); top: var(--nv-bar-top, 0); z-index: 25; margin: var(--nv-bar-margin, 0); border-radius: var(--nv-bar-radius, 0); box-shadow: var(--nv-bar-shadow, none); }
+/* With a utility bar, the two are one header: they scroll, stick and float together. */
+.nv-head { position: var(--nv-bar-position, static); top: var(--nv-bar-top, 0); z-index: 25; margin: var(--nv-bar-margin, 0); border-radius: var(--nv-bar-radius, 0); box-shadow: var(--nv-bar-shadow, none); }
+.nv-head > .nv-bar { position: relative; top: 0; margin: 0; border-radius: 0 0 var(--nv-bar-radius, 0) var(--nv-bar-radius, 0); box-shadow: none; }
+.nv-head > .nv-utility { border-radius: var(--nv-bar-radius, 0) var(--nv-bar-radius, 0) 0 0; }
 .nv-primary { flex: 1; min-width: 0; }
 .nv-row { display: flex; flex-wrap: wrap; gap: var(--nv-gap, 4px); }
 .align-start .nv-row { justify-content: flex-start; }

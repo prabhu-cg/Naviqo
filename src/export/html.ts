@@ -123,7 +123,7 @@ export function navigationFragment(model: ExportModel, icons: Record<string, Svg
 
   function topBar(items: XItem[], kind: 'horizontal' | 'mega'): string {
     const cls = kind === 'horizontal' ? 'nv-horizontal' : `nv-megabar width-${config.megaWidth} panel-${config.alignment}`;
-    return `${utilityBar()}<header class="nv-bar ${cls}">
+    const bar = `<header class="nv-bar ${cls}">
 <span class="nv-brand">${esc(config.brand)}</span>
 <nav aria-label="Primary" class="nv-primary align-${config.alignment}" data-nv-menubar>
 <ul class="nv-row">${items.map((item) => {
@@ -140,6 +140,7 @@ export function navigationFragment(model: ExportModel, icons: Record<string, Svg
     }).join('\n')}</ul>
 </nav>
 </header>`;
+    return config.utility ? `<div class="nv-head">\n${utilityBar()}${bar}\n</div>` : bar;
   }
 
   // Sidebar and phone accordion share a nested, collapsible list ----------------------------------------

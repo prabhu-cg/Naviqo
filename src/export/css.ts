@@ -53,6 +53,11 @@ export function buildCss(model: ExportModel): string {
     `.nv-columns { grid-template-columns: ${template}; }`,
     `.nv-loose > .nv-list { grid-template-columns: repeat(${columns}, minmax(0, 1fr)); }`,
   ];
+  // A sticky header can only stay while its parent is on screen, so the wrappers around it take no box of their own.
+  // This comes before the breakpoint rules, which still have to be able to hide the desktop wrapper.
+  if (hasDesktop && model.pattern !== 'sidebar' && values['--nv-bar-position'] === 'sticky') {
+    rules.push('.nv-root, .nv-desktop { display: contents; }');
+  }
   if (hasDesktop && hasMobile) {
     rules.push(`@media (max-width: ${breakpoints.tablet}px) { .nv-desktop { display: none; } }`);
     rules.push(`@media (min-width: ${breakpoints.tablet + 1}px) { .nv-phone { display: none; } }`);

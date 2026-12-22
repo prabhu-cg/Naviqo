@@ -1,7 +1,7 @@
 import { ChevronDown } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
 import type { NavItem } from '../model/types';
-import { UtilityBar } from './Utility';
+import { hasUtility, UtilityBar } from './Utility';
 import { containsId, ItemContent, NavLink, useMenuBar, useNav, type RendererProps } from './shared';
 
 /** The row shared by the horizontal and mega menu patterns. */
@@ -12,9 +12,7 @@ export function TopBar({
   const { activeId, auditOpen } = useNav();
   const close = () => menu.setOpenId(null);
 
-  return (
-    <>
-    <UtilityBar layout={layout} />
+  const bar = (
     <header className={`nv-bar ${className}`} style={panelStyle}>
       <span className="nv-brand">{layout.brand}</span>
       <nav aria-label="Primary" className={`nv-primary align-${layout.alignment}`} ref={menu.ref} onKeyDown={menu.onKeyDown}>
@@ -56,6 +54,6 @@ export function TopBar({
         </ul>
       </nav>
     </header>
-    </>
   );
+  return hasUtility(layout) ? <div className="nv-head"><UtilityBar layout={layout} />{bar}</div> : bar;
 }
