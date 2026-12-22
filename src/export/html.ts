@@ -112,7 +112,8 @@ export function navigationFragment(model: ExportModel, icons: Record<string, Svg
       ? `<section class="nv-column${groups.length ? '' : ' nv-wide'}"><div${groups.length ? '' : ' class="nv-loose"'}>${megaLinks(loose)}</div></section>`
       : ''}</div>${aside
       ? `<aside class="nv-feature" aria-label="Featured">${image(item.image)}${featured
-        .map((child) => `<div class="nv-feature-item pos-${mega.imagePosition}${mega.featuredStyle === 'cards' ? ' is-card' : ''}"${hide(child, true)}>${image(child.image)}${link(child, { icons: true, description: true })}</div>`)
+        .map((child) => `<div class="nv-feature-item ${isGroup(child) ? 'is-group pos-top' : `pos-${mega.imagePosition}`}${mega.featuredStyle === 'cards' ? ' is-card' : ''}"${hide(child, true)}>${image(child.image)}${
+          isGroup(child) ? `${link(child, { icons: true, cls: 'nv-heading' })}${megaLinks(child.children)}` : link(child, { icons: true, description: true })}</div>`)
         .join('')}${hasCta
         ? `<div class="nv-cta">${image(cta.image)}${cta.title ? `<strong>${esc(cta.title)}</strong>` : ''}${cta.text ? `<p>${esc(cta.text)}</p>` : ''}${cta.label ? promoLink(cta.label, cta.url) : ''}</div>`
         : ''}</aside>`

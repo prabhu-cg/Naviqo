@@ -79,6 +79,18 @@ describe('property help', () => {
 });
 
 describe('featured and group heading at any depth', () => {
+  it('moves a featured group, with its links, into the side area', async () => {
+    const p = project(false);
+    p.tree[0].children[0] = { ...p.tree[0].children[0], featured: true, image: '/tools.png' };
+    const { container } = show(p);
+    await userEvent.setup().click(screen.getByRole('button', { name: /Products/ }));
+    const side = container.querySelector('.nv-feature')!;
+    expect(side.textContent).toContain('Tools');
+    expect(side.textContent).toContain('Sub title');
+    expect(side.querySelector('img')).toHaveAttribute('src', '/tools.png');
+    expect(container.querySelector('.nv-columns')!.textContent).not.toContain('Tools');
+  });
+
   it('lifts a featured link out of its group and styles a nested heading', async () => {
     const { container } = show(project());
     await userEvent.setup().click(screen.getByRole('button', { name: /Products/ }));

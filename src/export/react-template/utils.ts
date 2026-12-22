@@ -3,9 +3,8 @@ import type { NavigationItem } from './types';
 export const isGroup = (item: NavigationItem) => item.heading || item.children.length > 0;
 
 /**
- * Splits a mega menu's items into featured links, groups and loose links. A featured link is lifted out of
- * whichever level it sits on. What counts as a group is decided first, so a group stays a group even when
- * all of its links are featured.
+ * Splits a mega menu's items into featured entries, groups and loose links. A featured link or group is lifted
+ * out of whichever level it sits on, and takes its own links with it.
  */
 export function splitMega<T extends { featured: boolean; children: T[] }>(
   children: T[], isGroupItem: (item: T) => boolean, lift: (item: T, parent: T) => T = (item) => item,
@@ -15,18 +14,18 @@ export function splitMega<T extends { featured: boolean; children: T[] }>(
     ...parent,
     children: parent.children.flatMap((child) => {
       const item = lift(child, parent);
-      if (item.featured && !isGroupItem(item)) {
-        featured.push(item);
-        return [];
-      }
-      return [strip(item)];
+      if (!item.featured) return [strip(item)];
+      featured.push(strip(item));
+      return [];
     }),
   });
   const groups: T[] = [];
   const loose: T[] = [];
   for (const child of children) {
-    if (isGroupItem(child)) groups.push(strip(child));
-    else (child.featured ? featured : loose).push(child);
+    if (child.featured) featured.push(strip(child));
+    // What counts as a group is decided before lifting, so a group stays one even if all its links are featured.
+    else if (isGroupItem(child)) groups.push(strip(child));
+    else loose.push(child);
   }
   return { featured, groups, loose };
 }

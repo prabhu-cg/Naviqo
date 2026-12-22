@@ -11,16 +11,23 @@ import { LINK_TYPE_LABELS, URL_HINTS } from './FormEditor';
 
 const BEHAVIOUR_LABELS: Record<Behaviour, string> = { link: 'Normal link', dropdown: 'Opens a dropdown', accordion: 'Expands in place' };
 
-/** Why a switch will do nothing where this item sits; empty when it will work. */
-function placementNotes(pattern: Pattern, topLevel: boolean, item: NavItem) {
+/** Why a switch cannot change anything where this item sits; `note` is empty when it can. */
+function switchStates(pattern: Pattern, topLevel: boolean, item: NavItem) {
   const bar = pattern === 'horizontal' || pattern === 'mega';
   const featured =
-    pattern !== 'mega' ? 'No effect here: only the mega menu pattern has a featured area.'
-    : topLevel ? 'No effect on a top-level item. Turn it on for a link inside a menu.'
-    : item.isGroupHeading || item.children.length ? 'No effect on a group. Turn it on for a single link.'
+    pattern !== 'mega' ? 'Only the mega menu pattern has a featured area.'
+    : topLevel ? 'Not for a top-level item. Use it on a link or group inside a menu.'
     : '';
-  const heading = bar && topLevel ? 'No effect on a top-level item. Turn it on for an item inside a menu.' : '';
-  return { featured, heading };
+  const hasChildren = item.children.length > 0;
+  const heading =
+    bar && topLevel ? 'Not for a top-level item. Use it on an item inside a menu.'
+    : hasChildren ? 'Already a heading, because it has items under it.'
+    : '';
+  return {
+    // A switch that is already on stays usable, so it can always be turned off.
+    featured: { note: featured, disabled: !!featured && !item.featured },
+    heading: { note: heading, checked: hasChildren || item.isGroupHeading, disabled: hasChildren || (!!heading && !item.isGroupHeading) },
+  };
 }
 
 export function ItemPanel() {
@@ -34,7 +41,7 @@ export function ItemPanel() {
   if (!item) return <p className="empty">Select an item in the layers or an editor to see its properties.</p>;
   const patch = (p: Parameters<typeof patchItem>[1]) => patchItem(item.id, p);
 
-  const note = placementNotes(pattern, ancestorIds(tree, item.id).length === 0, item);
+  const switches = switchStates(pattern, ancestorIds(tree, item.id).length === 0, item);
 
   return (
     // Keyed so half-typed values never carry over to another item.
@@ -58,12 +65,13 @@ export function ItemPanel() {
       {picking && <IconPicker value={item.icon} onPick={(icon) => patch({ icon })} onClose={() => setPicking(false)} />}
       <ImageField label="Image" value={item.image} onChange={(image) => patch({ image })}
         hint="Shown on featured cards and in the panel’s side area. Uploads are resized in your browser." />
-      <Toggle label="Featured" checked={item.featured} onChange={(featured) => patch({ featured })}
-        help="In a mega menu, moves this link into a highlighted side area of its menu. Add an image to show it as a card." />
-      {note.featured && <p className="hint">{note.featured}</p>}
-      <Toggle label="Use as group heading" checked={item.isGroupHeading} onChange={(isGroupHeading) => patch({ isGroupHeading })}
-        help="Shows this item as a small capital heading above the links that follow or sit under it." />
-      {note.heading && <p className="hint">{note.heading}</p>}
+      <Toggle label="Featured" checked={item.featured} disabled={switches.featured.disabled} onChange={(featured) => patch({ featured })}
+        help="In a mega menu, moves this link or group into a highlighted side area of its menu, with its image. Open the menu in the Desktop preview to see it." />
+      {switches.featured.note && <p className="hint">{switches.featured.note}</p>}
+      <Toggle label="Use as group heading" checked={switches.heading.checked} disabled={switches.heading.disabled}
+        onChange={(isGroupHeading) => patch({ isGroupHeading })}
+        help="Shows a link as a small capital heading above the links that follow it." />
+      {switches.heading.note && <p className="hint">{switches.heading.note}</p>}
 
       <h3>Link</h3>
       <Field label="Link type" help="Page: a page on your site. External: another website. Anchor: a section of a page. Custom: any other safe address. No link: a label that only groups.">

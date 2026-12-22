@@ -18,10 +18,12 @@ export function Field({ label, hint, help, about = label, children }: {
   );
 }
 
-export function Toggle({ label, checked, onChange, help }: { label: string; checked: boolean; onChange(value: boolean): void; help?: string }) {
+export function Toggle({ label, checked, onChange, help, disabled }: {
+  label: string; checked: boolean; onChange(value: boolean): void; help?: string; disabled?: boolean;
+}) {
   const toggle = (
     <label className="toggle">
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <input type="checkbox" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
       <span>{label}</span>
     </label>
   );

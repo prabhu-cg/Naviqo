@@ -63,9 +63,14 @@ export function MegaPanel({ item, close }: { item: NavigationItem; close: () => 
         <aside className="nv-feature" aria-label="Featured">
           <NavImage src={item.image} />
           {featured.map((child) => (
-            <div key={child.key} className={`nv-feature-item pos-${mega.imagePosition} ${mega.featuredStyle === 'cards' ? 'is-card' : ''}`} {...hideAttributes(child)}>
+            <div key={child.key} className={`nv-feature-item ${isGroup(child) ? 'is-group pos-top' : `pos-${mega.imagePosition}`} ${mega.featuredStyle === 'cards' ? 'is-card' : ''}`} {...hideAttributes(child)}>
               <NavImage src={child.image} />
-              <NavLink item={child} icons description onFollow={close} />
+              {isGroup(child) ? (
+                <>
+                  <NavLink item={child} icons onFollow={close} className="nv-heading" />
+                  <Links items={child.children} close={close} />
+                </>
+              ) : <NavLink item={child} icons description onFollow={close} />}
             </div>
           ))}
           {hasCta && (

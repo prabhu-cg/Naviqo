@@ -12,7 +12,8 @@
 .nv-link.is-current, .nv-link[aria-expanded='true'] { color: var(--nv-active, var(--nv-accent)); }
 .nv-link.is-active { color: var(--nv-active, var(--nv-accent)); box-shadow: var(--nv-active-shadow, inset 0 -2px 0 var(--nv-accent)); background: var(--nv-active-bg, transparent); }
 /* A menu closes once a link in it is followed, so links inside menus carry no current-page marker behind or under them. */
-.nv-root :is(.nv-panel, .nv-inline, .nv-sheet, .nv-util-menu) .nv-link.is-active:not(.nv-button):not(:hover):not(:focus-visible) { box-shadow: none; background: transparent; }
+.nv-root :is(.nv-panel, .nv-inline, .nv-sheet, .nv-util-menu) .nv-link.is-active:not(.nv-button):not(:focus-visible) { box-shadow: none; }
+.nv-root :is(.nv-panel, .nv-inline, .nv-sheet, .nv-util-menu) .nv-link.is-active:not(.nv-button):not(:hover) { background: transparent; }
 .nv-link.is-placeholder .nv-label { text-decoration: underline dashed; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .nv-root :focus-visible { outline: var(--nv-focus-outline, 3px solid var(--nv-accent)); outline-offset: var(--nv-focus-offset, 1px); box-shadow: var(--nv-focus-shadow, none); }
 .nv-chevron, .nv-iconbtn { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; min-height: 40px; flex: none; }
@@ -68,6 +69,7 @@
 .nv-column > .nv-desc { padding: 0 var(--nv-space) 6px; }
 .nv-loose > .nv-list { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); align-content: start; }
 .nv-feature { display: flex; flex-direction: column; gap: var(--nv-space); padding: var(--nv-space); background: color-mix(in srgb, var(--nv-accent) 8%, transparent); border-radius: var(--nv-radius); }
+.nv-feature-item.is-group .nv-image { margin-bottom: 4px; }
 .nv-feature-item.is-card { display: flex; flex-direction: column; gap: 0; overflow: hidden; background: var(--nv-panel); border: var(--nv-border-width) solid var(--nv-border); border-radius: var(--nv-radius); }
 .nv-feature-item.is-card .nv-link { padding: var(--nv-space); }
 .nv-feature-item.is-card.pos-left, .nv-feature-item.is-card.pos-right { flex-direction: row; align-items: stretch; }

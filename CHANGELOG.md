@@ -9,7 +9,7 @@
 **Changed**
 - Tablets now use the same compact menu as phones, in the preview and in exported code.
 - A link inside a dropdown or mega menu no longer gets the current-page underline or pill.
-- **Featured** and **Use as group heading** now work at any depth in a mega menu, and the Item tab says what each will do for the selected item.
+- **Featured** works on links and groups at any depth in a mega menu, and **Use as group heading** works on nested links. A switch that cannot change anything is disabled and says why.
 
 ## 2.0.0 — Delivery platform (phase 1: everything that runs in the browser)
 

@@ -70,8 +70,19 @@ export function Banner({ layout, close, item }: { layout: LayoutSettings; close:
 }
 
 function FeaturedCard({ child, layout, close }: { child: NavItem; layout: LayoutSettings; close: () => void }) {
+  const card = layout.mega.featuredStyle === 'cards' ? 'is-card' : '';
+  // A featured group keeps its heading and links, with its picture above them.
+  if (isGroup(child)) {
+    return (
+      <div className={`nv-feature-item is-group pos-top ${card}`}>
+        <SafeImage src={child.image} />
+        <NavLink item={child} icons={layout.showIcons} onFollow={close} className="nv-heading" />
+        <Links items={child.children} layout={layout} close={close} />
+      </div>
+    );
+  }
   return (
-    <div className={`nv-feature-item pos-${layout.mega.imagePosition} ${layout.mega.featuredStyle === 'cards' ? 'is-card' : ''}`}>
+    <div className={`nv-feature-item pos-${layout.mega.imagePosition} ${card}`}>
       <SafeImage src={child.image} />
       <NavLink item={child} icons={layout.showIcons} description onFollow={close} />
     </div>
