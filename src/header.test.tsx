@@ -60,6 +60,8 @@ describe('headers that react to scrolling', () => {
       const result = generateExport(p, { format, variationId: null, desktop: true, mobile: true, css: 'variables', icons: 'inline-svg' });
       expect(result.issues.filter((i) => i.severity === 'error')).toEqual([]);
       const all = result.files.map((f) => (typeof f.content === 'string' ? f.content : '')).join('\n');
+      const hero = result.files.some((f) => f.path === 'assets/images/demo-hero.svg');
+      expect(hero).toBe(format === 'html' && position === 'transparent');
       expect(all).toContain(format === 'html' ? `data-nv-scroll="${position}"` : `"headerBehaviour": "${position}"`);
     }
   });

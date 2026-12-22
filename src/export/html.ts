@@ -3,6 +3,7 @@ import { buildCss } from './css';
 import { escapeAttr, svgMarkup, type SvgNode } from './icons';
 import type { ExportModel, XItem } from './model';
 import script from './html-template/navigation.js?raw';
+import heroImage from '../renderers/hero.svg?raw';
 import { safeHref } from '../model/url';
 import { distributeGroups, inheritShow, isGroup, splitMega } from './react-template/utils';
 
@@ -249,7 +250,7 @@ export function generateHtml(model: ExportModel, icons: Record<string, SvgNode[]
 <title>${esc(title)}</title>
 <link rel="stylesheet" href="navigation.css">
 <style>
-${DEMO_STYLE}${config.headerBehaviour ? '\n.demo-main { min-height: 200vh; }' : ''}${config.headerBehaviour === 'transparent' ? '\n.demo-hero { height: 420px; background: linear-gradient(135deg, #7891b9, #dbc4a6); }' : ''}
+${DEMO_STYLE}${config.headerBehaviour ? '\n.demo-main { min-height: 200vh; }' : ''}${config.headerBehaviour === 'transparent' ? '\n.demo-hero { height: 420px; background: url("assets/images/demo-hero.svg") center / cover; }' : ''}
 </style>
 </head>
 <body>
@@ -305,6 +306,8 @@ ${config.headerBehaviour === 'transparent' ? '- The transparent header sits over
     { path: 'navigation.css', content: buildCss(model) },
     { path: 'navigation.js', content: script },
     ...model.assets,
+    // The demo page's own picture, so a transparent header has something to sit over.
+    ...(config.headerBehaviour === 'transparent' ? [{ path: 'assets/images/demo-hero.svg', content: heroImage }] : []),
     { path: 'README.md', content: readme },
   ];
 }

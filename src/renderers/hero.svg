@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 600" width="1600" height="600" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3f6fb5"/>
+      <stop offset=".45" stop-color="#8fb4dc"/>
+      <stop offset=".72" stop-color="#f6c99a"/>
+      <stop offset="1" stop-color="#ee9a6c"/>
+    </linearGradient>
+    <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d98a70"/>
+      <stop offset=".35" stop-color="#4f6e93"/>
+      <stop offset="1" stop-color="#16263f"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="600" fill="url(#sky)"/>
+  <circle cx="1150" cy="285" r="120" fill="#ffe3b0" opacity=".28"/>
+  <circle cx="1150" cy="285" r="62" fill="#ffefcf"/>
+  <g fill="#fff" opacity=".7">
+    <path d="M170 130c24-34 78-36 98-6 30-20 76-6 80 24h-196c-12-2-6-16 18-18z"/>
+    <path d="M820 88c18-26 58-28 74-6 24-14 58-4 60 18H808c-8-2-4-11 12-12z"/>
+    <path d="M1330 150c20-30 64-32 82-6 26-16 64-6 66 20h-160c-12-2-6-13 12-14z"/>
+  </g>
+  <path fill="#7d86ad" d="M0 390 180 250l110 76 170-150 190 180 120-70 170 118 150-96 150 82 180-120 190 140v70H0z"/>
+  <path fill="#fff" opacity=".8" d="m460 176 62 59-34-9-22 20-24-22-36 8zM180 250l44 31-28-4-18 16-18-17-26 7z"/>
+  <path fill="#4a5a85" d="M0 420 130 345l150 72 190-112 180 128 160-64 200 62 170-104 190 98 230-92v137H0z"/>
+  <path fill="#263a5c" d="M0 440 220 398l200 48 260-30 250 42 300-52 210 34 160-26v66H0z"/>
+  <rect y="462" width="1600" height="138" fill="url(#lake)"/>
+  <g stroke="#ffe3b0" stroke-linecap="round" stroke-width="4" opacity=".65">
+    <path d="M1085 478h130M1110 494h82M1070 512h58M1160 512h70M1128 532h48"/>
+  </g>
+  <g fill="#14233a">
+    <path d="M0 600V430l26-62 26 62-12-2 24 56-14-3 26 62 30-90 22-52 22 52-10-2 20 48-12-2 24 58 20-46 18-40 18 40-8-1 40 90z"/>
+    <path d="M1600 600V410l-28-66-28 66 13-2-26 60 15-3-28 66-30-84-22-52-22 52 10-2-20 48 12-2-24 56-22-50-18-40-18 40 8-1-42 90z"/>
+  </g>
+</svg>

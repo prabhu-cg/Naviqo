@@ -52,7 +52,7 @@ export function Stage({ project, viewport, label, height: HEIGHT = 620, width: c
           <NavContext.Provider value={{ activeId: clicked?.id ?? null, onNavigate: setClicked, persistent: true, headerBehaviour: behaviour }}>
             <NavRenderer key={`${project.pattern}-${viewport}`} pattern={project.pattern} tree={project.tree} layout={project.layout} viewport={viewport} />
           </NavContext.Provider>
-          {behaviour === 'transparent' && <div className="fake-hero" aria-hidden="true" />}
+          {behaviour === 'transparent' && <div className="fake-hero" aria-hidden="true"><i /><i /><b /></div>}
           <div className="fake-page" aria-hidden="true">
             <i className="h" /><i /><i /><i className="s" />
             <div><b /><b /><b /></div>

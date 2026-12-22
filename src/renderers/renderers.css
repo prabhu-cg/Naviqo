@@ -41,11 +41,17 @@
 .nv-head[data-nv-scroll='hide'].is-hidden:not(:has([aria-expanded='true'], :focus-visible)) { translate: 0 -100%; box-shadow: none; }
 .nv-head[data-nv-scroll='shrink'] > .nv-bar { transition: min-height 180ms ease-out, padding 180ms ease-out; }
 .nv-head[data-nv-scroll='shrink'].is-scrolled > .nv-bar { min-height: calc(var(--nv-header-h, 64px) - 20px); padding-block: 0; box-shadow: var(--nv-shadow); }
-/* Transparent takes no room, so the top of the page shows through. The dark tint keeps white text readable on any picture. */
+/* Transparent takes no room, so the top of the page shows through. A soft shade, gone below the header,
+   keeps the white text readable over a pale picture without greying a dark one. */
 .nv-head[data-nv-scroll='transparent'] { height: 0; flex: none; }
+.nv-head[data-nv-scroll='transparent']::before { content: ''; position: absolute; inset: 0 0 auto; z-index: -1; height: calc(var(--nv-header-h, 64px) + 120px); background: linear-gradient(rgb(0 0 0 / .68), rgb(0 0 0 / .54) calc(var(--nv-header-h, 64px) + 30px), rgb(0 0 0 / 0)); pointer-events: none; opacity: 0; transition: opacity 220ms ease-out; }
 .nv-head[data-nv-scroll='transparent'] > :is(.nv-bar, .nv-utility) { transition: background-color 220ms ease-out, color 220ms ease-out; }
-.nv-head[data-nv-scroll='transparent']:not(.is-scrolled):not(:has([aria-expanded='true'])) > :is(.nv-bar, .nv-utility) { background: rgb(0 0 0 / .55); border-color: transparent; color: #fff; }
+.nv-head[data-nv-scroll='transparent']:not(.is-scrolled):not(:has([aria-expanded='true']))::before { opacity: 1; }
+.nv-head[data-nv-scroll='transparent']:not(.is-scrolled):not(:has([aria-expanded='true'])) > :is(.nv-bar, .nv-utility) { background: transparent; color: #fff; text-shadow: 0 1px 2px rgb(0 0 0 / .45); }
+.nv-head[data-nv-scroll='transparent']:not(.is-scrolled):not(:has([aria-expanded='true'])) > .nv-bar { border-color: transparent; }
+.nv-head[data-nv-scroll='transparent']:not(.is-scrolled):not(:has([aria-expanded='true'])) > .nv-utility { border-color: rgb(255 255 255 / .22); }
 .nv-head[data-nv-scroll='transparent']:not(.is-scrolled):not(:has([aria-expanded='true'])) > :is(.nv-bar, .nv-utility) :is(.nv-link, .nv-link:hover, .nv-chevron, .nv-icon) { color: #fff; }
+.nv-head[data-nv-scroll='transparent']:not(.is-scrolled):not(:has([aria-expanded='true'])) > :is(.nv-bar, .nv-utility) :is(.nv-link:not(.is-static):hover, .nv-chevron:hover) { background: rgb(255 255 255 / .16); }
 .nv-primary { flex: 1; min-width: 0; }
 .nv-row { display: flex; flex-wrap: wrap; gap: var(--nv-gap, 4px); }
 .align-start .nv-row { justify-content: flex-start; }
