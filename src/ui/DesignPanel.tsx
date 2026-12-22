@@ -63,7 +63,7 @@ export function DesignPanel() {
         <Toggle label="Show icons" checked={layout.showIcons} onChange={(showIcons) => setLayout({ showIcons })} />
         <Toggle label="Show descriptions" checked={layout.showDescriptions} onChange={(showDescriptions) => setLayout({ showDescriptions })} />
         {layout.showIcons && (
-          <Select<IconPlacement> label="Icon placement" value={layout.iconPlacement} options={ICON_PLACEMENTS}
+          <Select<IconPlacement> label="Icon placement" help="Where icons sit in the top bar. Items inside menus, the sidebar and the compact menu always have the icon on the left." value={layout.iconPlacement} options={ICON_PLACEMENTS}
             names={{ left: 'Before the label', top: 'Above the label', right: 'After the label' }} onChange={(iconPlacement) => setLayout({ iconPlacement })} />
         )}
       </Section>

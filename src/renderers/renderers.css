@@ -23,14 +23,14 @@
 
 .nv-content { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
 .nv-icon { flex: none; margin-top: 1px; color: var(--nv-accent); }
-.nv-scope[data-icons='top'] .nv-content { flex-direction: column; align-items: flex-start; gap: 4px; }
-/* In the bar, a stacked icon is centred over its label and the menu arrow sits level with the label, not between the two. */
+/* Icon placement applies to the top bar only: items inside menus always have the icon to the left of the label.
+   A stacked icon is centred over its label, and the menu arrow sits level with the label, not between the two. */
 .nv-scope[data-icons='top'] .nv-bar .nv-top { display: flex; align-items: stretch; }
 .nv-scope[data-icons='top'] .nv-bar .nv-top > :is(.nv-link, .nv-chevron) { align-items: flex-end; }
-.nv-scope[data-icons='top'] .nv-bar .nv-top > :is(.nv-link, .nv-chevron) > .nv-content { align-items: center; text-align: center; }
+.nv-scope[data-icons='top'] .nv-bar .nv-top > :is(.nv-link, .nv-chevron) > .nv-content { flex-direction: column; align-items: center; gap: 4px; text-align: center; }
 .nv-scope[data-icons='top'] .nv-bar .nv-top > :is(.nv-link, .nv-chevron) > svg { margin-bottom: calc((var(--nv-leading, 1.4) * 1em - 16px) / 2); }
 .nv-scope[data-icons='top'] .nv-bar .nv-top > .nv-chevron { padding-block: calc(var(--nv-space) * .6); }
-.nv-scope[data-icons='right'] .nv-content { flex-direction: row-reverse; justify-content: flex-end; }
+.nv-scope[data-icons='right'] .nv-bar .nv-top > :is(.nv-link, .nv-chevron) > .nv-content { flex-direction: row-reverse; justify-content: flex-end; }
 .nv-text { display: flex; flex-direction: column; min-width: 0; }
 .nv-label { overflow-wrap: anywhere; }
 .nv-badge { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 99px; background: var(--nv-accent); color: var(--nv-on-accent); font-size: .72em; font-weight: 700; vertical-align: 1px; }
