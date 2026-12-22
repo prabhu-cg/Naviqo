@@ -94,10 +94,10 @@ export function tokenStyle(design: DesignSettings): CSSProperties {
   const focus = t.focusColor || accent;
   const activeColour = t.activeColor || accent;
   const indicator = {
-    underline: { shadow: `inset 0 -2px 0 ${activeColour}`, bg: 'transparent' },
-    pill: { shadow: 'none', bg: t.activeBackground || `color-mix(in srgb, ${activeColour} 16%, transparent)` },
-    tint: { shadow: 'none', bg: t.activeBackground || `color-mix(in srgb, ${activeColour} 9%, transparent)` },
-    none: { shadow: 'none', bg: 'transparent' },
+    underline: { shadow: 'none', bg: 'transparent', line: activeColour },
+    pill: { shadow: 'none', bg: t.activeBackground || `color-mix(in srgb, ${activeColour} 16%, transparent)`, line: 'transparent' },
+    tint: { shadow: 'none', bg: t.activeBackground || `color-mix(in srgb, ${activeColour} 9%, transparent)`, line: 'transparent' },
+    none: { shadow: 'none', bg: 'transparent', line: 'transparent' },
   }[t.activeIndicator];
   return {
     '--nv-bg': t.background,
@@ -125,6 +125,7 @@ export function tokenStyle(design: DesignSettings): CSSProperties {
     '--nv-active': activeColour,
     '--nv-active-bg': indicator.bg,
     '--nv-active-shadow': indicator.shadow,
+    '--nv-active-line': indicator.line,
     '--nv-ms': `${t.transitionMs}ms`,
     '--nv-ease': EASING_VALUES[t.easing],
     '--nv-header-h': `${t.headerHeight}px`,

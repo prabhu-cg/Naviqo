@@ -10,7 +10,10 @@
 .nv-link:not(.is-static):hover, .nv-chevron:hover, .nv-iconbtn:hover { background: var(--nv-hover-bg, color-mix(in srgb, var(--nv-accent) 12%, transparent)); color: var(--nv-hover-text, inherit); }
 .nv-link.is-static { cursor: default; }
 .nv-link.is-current, .nv-link[aria-expanded='true'] { color: var(--nv-active, var(--nv-accent)); }
-.nv-link.is-active { color: var(--nv-active, var(--nv-accent)); box-shadow: var(--nv-active-shadow, inset 0 -2px 0 var(--nv-accent)); background: var(--nv-active-bg, transparent); }
+.nv-link.is-active { color: var(--nv-active, var(--nv-accent)); box-shadow: var(--nv-active-shadow, none); background: var(--nv-active-bg, transparent); position: relative; }
+/* The underline is its own bar, so it stays flat with rounded ends whatever the link's corner radius is. */
+.nv-link.is-active::after { content: ''; position: absolute; left: var(--nv-space); right: var(--nv-space); bottom: 2px; height: 3px; border-radius: 99px; background: var(--nv-active-line, var(--nv-accent)); pointer-events: none; }
+.nv-root :is(.nv-panel, .nv-inline, .nv-sheet, .nv-utility, .nv-sidebar) .nv-link.is-active::after, .nv-button.nv-link.is-active::after { content: none; }
 /* A menu closes once a link in it is followed, so links inside menus carry no current-page marker behind or under them. */
 .nv-root :is(.nv-panel, .nv-inline, .nv-sheet, .nv-util-menu) .nv-link.is-active:not(.nv-button):not(:focus-visible) { box-shadow: none; }
 .nv-root :is(.nv-panel, .nv-inline, .nv-sheet, .nv-util-menu) .nv-link.is-active:not(.nv-button):not(:hover) { background: transparent; }
