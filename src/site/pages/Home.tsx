@@ -123,6 +123,21 @@ export function Home() {
         <Shot name="compare" caption="In the app, suggested patterns can be previewed side by side." />
       </Band>
 
+      <Band tone="desk" labelledBy="header-h">
+        <SectionHead id="header-h" title="A header that suits the page.">
+          <p>Decide how the header behaves as people scroll, and add a utility bar for languages, sign in and support links. Both come with the exported code.</p>
+        </SectionHead>
+        <div className="insights">
+          <Shot name="header" caption="A transparent header over a picture, with the utility bar switched on." />
+          <div className="stack ticks" data-reveal>
+            <h3>Header position</h3>
+            <Bullets check items={['Static, sticky or floating', 'Hide on the way down, return on the way up', 'Shrink once you scroll', 'Transparent over a hero picture, then solid']} />
+            <h3>Utility bar</h3>
+            <Bullets items={['Links and small menus on the left and right', 'Moves inside the menu on tablets and phones']} />
+          </div>
+        </div>
+      </Band>
+
       <Band labelledBy="code-h">
         <SectionHead id="code-h" title="Take the design all the way to the page.">
           <p>When the navigation is right, export it. You get plain HTML, CSS and JavaScript, or typed React components, with the menus, keyboard support and responsive switching already working.</p>
@@ -131,7 +146,7 @@ export function Home() {
           <Shot name="export" caption="Code export, with the generated files checked before download." />
           <div className="stack ticks" data-reveal>
             <h3>Code export <Tag status="preview">Pro preview</Tag></h3>
-            <Bullets check items={['HTML, CSS and JavaScript, React with TypeScript, or JSON', 'Dropdowns, mega menu, sidebar, phone drawer and accordion', 'Keyboard access, focus handling and reduced motion', 'Your saved design, wide screens and phones, or just one', 'Checked for errors before the ZIP is offered']} />
+            <Bullets check items={['HTML, CSS and JavaScript, React with TypeScript, or JSON', 'Dropdowns, mega menu, sidebar, drawer and accordion', 'Utility bar and header behaviour', 'Keyboard access, focus handling and reduced motion', 'Your saved design, wide screens and phones, or just one', 'Checked for errors before the ZIP is offered']} />
             <h3>Templates, tokens and history <Tag status="preview">Pro preview</Tag></h3>
             <Bullets items={['Industry templates, and your own saved ones', 'Design tokens as a file, apart from your content', 'Named versions you can compare and restore']} />
             <MoreLink to="/features/">See every feature</MoreLink>

@@ -118,7 +118,7 @@ export function Viewports() {
           </select>
         </div>
         <div className="control">
-          <label htmlFor="vp-mobile">Phone menu</label>
+          <label htmlFor="vp-mobile">Phone and tablet menu</label>
           <select id="vp-mobile" value={mobile} onChange={(e) => setMobile(e.target.value as typeof mobile)}>
             <option value="drawer">Drawer</option>
             <option value="fullscreen">Full screen</option>

@@ -155,6 +155,19 @@ await page.waitForTimeout(500);
 await save(page, 'builder', await builder.boundingBox());
 await page.close();
 
+// The header over a hero picture, with the utility bar, in the full screen preview.
+page = await open(1440, 900);
+await page.getByRole('tab', { name: 'Design' }).click();
+await page.locator('summary', { hasText: 'Utility bar' }).click();
+await page.getByRole('checkbox', { name: 'Show utility bar' }).check();
+await page.locator('summary', { hasText: /^Header$/ }).click();
+await page.getByLabel('Position', { exact: true }).selectOption('transparent');
+await page.getByRole('button', { name: 'Full screen preview' }).click();
+await page.waitForTimeout(500);
+const framed = await preview(page).boundingBox();
+await save(page, 'header', { ...framed, height: Math.min(framed.height, 460) });
+await page.close();
+
 // Social sharing card, drawn with the app's own fonts and tokens.
 page = await open(1440, 900);
 await page.setViewportSize({ width: 1200, height: 630 });

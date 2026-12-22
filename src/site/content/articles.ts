@@ -74,6 +74,15 @@ export const ARTICLES: Article[] = [
     ],
   },
   {
+    slug: 'header-and-utility-bar', category: 'Product updates', title: 'New: a utility bar and headers that react to scrolling',
+    summary: 'Three more header positions, an optional utility bar, help beside the settings and a simpler tablet menu.',
+    sections: [
+      { heading: 'Header', list: ['Three new positions: hide on scroll, shrink on scroll, and transparent over a hero picture. They apply on desktop.', 'A transparent header needs a picture or banner at the top of your page.', 'An optional utility bar holds links, a language menu and sign in. It moves with the header.'] },
+      { heading: 'Menus and design', list: ['Tablets now use the same compact menu as phones.', 'Featured works on links and groups at any depth in a mega menu.', 'Icon placement applies to the top bar. Icons inside menus stay to the left of their labels.', 'The current-page underline is a flat bar with rounded ends.', 'Settings that need explaining have an info button beside them.'] },
+      { heading: 'Exported code', paragraphs: ['The utility bar and header positions are part of the HTML and React exports, and sticky and floating headers now stay in view in exported pages.'] },
+    ],
+  },
+  {
     slug: 'naviqo-2-0', category: 'Product updates', title: 'What is in Naviqo 2.0',
     summary: 'Code export, templates, design tokens, version history and a health score you can trace, and what still needs a server.',
     sections: [

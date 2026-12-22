@@ -46,5 +46,9 @@
   "builder": {
     "width": 1300,
     "height": 601
+  },
+  "header": {
+    "width": 1120,
+    "height": 460
   }
 }

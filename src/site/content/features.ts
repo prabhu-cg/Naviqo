@@ -26,6 +26,7 @@ export const FEATURES: Feature[] = [
   { name: 'Advanced mega menu builder', plan: 'free', status: 'available', release: '1.1', entitlement: 'megaBuilder' },
   { name: 'Advanced appearance editor and breakpoints', plan: 'free', status: 'available', release: '1.1', entitlement: 'advancedStyling' },
   { name: 'Icon library, image upload and image cards', plan: 'free', status: 'available', release: '1.1', entitlement: 'mediaLibrary' },
+  { name: 'Utility bar and scroll-aware headers', plan: 'free', status: 'available', release: '2.0' },
   { name: 'Full accessibility audit', plan: 'free', status: 'available', release: '1.1', entitlement: 'fullAccessibilityAudit' },
   { name: 'Project backup and restore', plan: 'free', status: 'available', release: '1.1' },
   { name: 'Projects saved in your browser', plan: 'free', status: 'available', release: '1.0', entitlement: 'localPersistence' },

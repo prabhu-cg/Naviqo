@@ -16,6 +16,7 @@ export const SHOTS = {
   history: 'The Project tab: a saved version, and a comparison in words showing that one item was renamed.',
   export: 'The Export code dialog with React components selected: a list of generated files, a checked-and-ready message and a preview of Navigation.tsx.',
   templates: 'The New project panel listing starting templates, including four industry templates marked Pro preview.',
+  header: 'The desktop preview with a utility bar and a transparent header over a landscape picture.',
   builder: 'The mega menu builder: groups placed in draggable columns with width sliders, plus featured links.',
 };
 
