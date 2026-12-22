@@ -98,7 +98,7 @@ export const ACTIVE_INDICATORS = ['underline', 'pill', 'tint', 'none'] as const;
 export type ActiveIndicator = (typeof ACTIVE_INDICATORS)[number];
 export const EASINGS = ['ease-out', 'ease-in-out', 'linear', 'spring'] as const;
 export type Easing = (typeof EASINGS)[number];
-export const HEADER_POSITIONS = ['static', 'sticky', 'floating'] as const;
+export const HEADER_POSITIONS = ['static', 'sticky', 'floating', 'hide', 'shrink', 'transparent'] as const;
 export type HeaderPosition = (typeof HEADER_POSITIONS)[number];
 
 export interface DesignSettings {

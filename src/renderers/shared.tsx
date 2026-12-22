@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
+import type { HeaderBehaviour } from '../export/react-template/utils';
 import type { LayoutSettings, NavItem, Viewport } from '../model/types';
 import { isPlaceholder, isSafeImageUrl, safeHref } from '../model/url';
 import { ICONS } from './icons';
@@ -11,6 +12,8 @@ export interface RendererProps {
 
 interface NavContextValue {
   activeId: string | null;
+  /** Set when the header reacts to scrolling. */
+  headerBehaviour?: HeaderBehaviour;
   /** Renders every mega/dropdown panel open. Used only by the accessibility audit. */
   auditOpen?: boolean;
   /**

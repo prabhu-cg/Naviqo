@@ -158,8 +158,8 @@ export function DesignPanel() {
 
       <Section title="Header">
         {n('headerHeight', 'Header height', 48, 120, 2, 'px')}
-        <Select<HeaderPosition> label="Position" help="Whether the header, with the utility bar if it is on, scrolls away with the page or stays in view. Scroll the desktop preview to try it." value={t.headerPosition} options={HEADER_POSITIONS}
-          names={{ static: 'Static (scrolls away)', sticky: 'Sticky (stays at the top)', floating: 'Floating (inset, rounded)' }} onChange={set('headerPosition')} />
+        <Select<HeaderPosition> label="Position" help="Whether the header, with the utility bar if it is on, scrolls away with the page or stays in view. Hide, shrink and transparent react to scrolling on desktop; transparent needs a picture or banner at the top of the page." value={t.headerPosition} options={HEADER_POSITIONS}
+          names={{ static: 'Static (scrolls away)', sticky: 'Sticky (stays at the top)', floating: 'Floating (inset, rounded)', hide: 'Hide on scroll down', shrink: 'Shrink on scroll', transparent: 'Transparent over hero' }} onChange={set('headerPosition')} />
       </Section>
 
       <Section title="Breakpoints">

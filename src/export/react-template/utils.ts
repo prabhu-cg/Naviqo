@@ -40,6 +40,43 @@ export const inheritShow = (item: NavigationItem, parent: NavigationItem): Navig
   },
 });
 
+export type HeaderBehaviour = 'hide' | 'shrink' | 'transparent';
+
+/** The header positions that react to scrolling, on top of being sticky. */
+export const headerBehaviour = (position: string): HeaderBehaviour | undefined =>
+  position === 'hide' || position === 'shrink' || position === 'transparent' ? position : undefined;
+
+/**
+ * Marks the header `is-scrolled` once the page has moved and, for "hide", `is-hidden` while it moves down.
+ * The stylesheet does the rest, and keeps a header with an open menu or keyboard focus on screen.
+ * Returns a function that stops watching.
+ */
+export function watchHeader(head: HTMLElement, behaviour: HeaderBehaviour): () => void {
+  let scroller: HTMLElement | null = head.parentElement;
+  while (scroller && !/(auto|scroll)/.test(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement;
+  if (scroller === document.body || scroller === document.documentElement) scroller = null;
+  const target: HTMLElement | Window = scroller ?? window;
+  const position = () => (scroller ? scroller.scrollTop : window.scrollY);
+  let last = position();
+  const update = () => {
+    const y = position();
+    // Shrinking moves the page a little, so it starts and stops at different points to avoid flickering.
+    const from = behaviour === 'shrink' && !head.classList.contains('is-scrolled') ? 60 : 10;
+    head.classList.toggle('is-scrolled', y > from);
+    if (behaviour === 'hide') {
+      if (y < 80) head.classList.remove('is-hidden');
+      else if (Math.abs(y - last) > 4) head.classList.toggle('is-hidden', y > last);
+    }
+    if (Math.abs(y - last) > 4) last = y;
+  };
+  update();
+  target.addEventListener('scroll', update, { passive: true });
+  return () => {
+    target.removeEventListener('scroll', update);
+    head.classList.remove('is-scrolled', 'is-hidden');
+  };
+}
+
 /** Items shown in the compact menu, on tablets or phones. */
 export const forPhone = (items: NavigationItem[]): NavigationItem[] =>
   items.filter((i) => i.show.mobile || i.show.tablet).map((i) => ({ ...i, children: forPhone(i.children) }));

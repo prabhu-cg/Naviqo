@@ -1,9 +1,10 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { useNavigation } from './context';
 import { useMenuBar } from './hooks';
 import { Icon } from './icons';
 import { hasSeparateLink, hideAttributes, ItemContent, NavLink } from './NavLink';
 import type { NavigationItem } from './types';
+import { watchHeader } from './utils';
 import { UtilityBar } from './Utility';
 
 /** The row shared by the horizontal and mega menu patterns. */
@@ -12,6 +13,9 @@ export function TopBar({ items, kind, renderPanel }: {
 }) {
   const { config, uid } = useNavigation();
   const menu = useMenuBar();
+  const head = useRef<HTMLDivElement>(null);
+  const behaviour = config.headerBehaviour;
+  useEffect(() => (behaviour && head.current ? watchHeader(head.current, behaviour) : undefined), [behaviour]);
   const close = () => menu.setOpenId(null);
   const barClass = kind === 'horizontal' ? 'nv-horizontal' : `nv-megabar width-${config.megaWidth} panel-${config.alignment}`;
 
@@ -51,5 +55,7 @@ export function TopBar({ items, kind, renderPanel }: {
       </nav>
     </header>
   );
-  return config.utility ? <div className="nv-head"><UtilityBar />{bar}</div> : bar;
+  return config.utility || behaviour
+    ? <div ref={head} className="nv-head" data-nv-scroll={behaviour}><UtilityBar />{bar}</div>
+    : bar;
 }

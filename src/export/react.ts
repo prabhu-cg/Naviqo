@@ -173,7 +173,7 @@ Menus are labelled \`nav\` landmarks. Submenu buttons use \`aria-expanded\` and 
 
 ## Notes
 
-- Fonts are not bundled. Load the font family used in \`navigation.css\` or change it.
+${config.headerBehaviour === 'transparent' ? '- The transparent header sits over the top of your page, so start the page with a picture or banner.\n' : ''}- Fonts are not bundled. Load the font family used in \`navigation.css\` or change it.
 - Links are written as safe URLs. A link set to \`#\` had no destination in Naviqo.
 - The compact menu is used at ${config.breakpoints.tablet}px and below; items can differ between tablet and phone (${config.breakpoints.mobile}px and below). The sizes are in \`navigation.css\`.
 - With Next.js, \`Navigation.tsx\` already starts with \`'use client'\`.

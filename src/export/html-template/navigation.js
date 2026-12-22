@@ -95,6 +95,24 @@
     });
   }
 
+  /* Headers that react to scrolling. The stylesheet keeps one with an open menu or keyboard focus in view. */
+  function setupHeader(head) {
+    var behaviour = head.getAttribute('data-nv-scroll');
+    var last = window.scrollY;
+    function update() {
+      var y = window.scrollY;
+      var from = behaviour === 'shrink' && !head.classList.contains('is-scrolled') ? 60 : 10;
+      head.classList.toggle('is-scrolled', y > from);
+      if (behaviour === 'hide') {
+        if (y < 80) head.classList.remove('is-hidden');
+        else if (Math.abs(y - last) > 4) head.classList.toggle('is-hidden', y > last);
+      }
+      if (Math.abs(y - last) > 4) last = y;
+    }
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+  }
+
   /* Utility bar menus, such as a language switcher ------------------------------------------------- */
   function setupUtility(bar) {
     var triggers = all('[data-nv-utility]', bar);
@@ -283,6 +301,7 @@
   function init(root) {
     all('[data-nv-menubar]', root).forEach(setupMenuBar);
     all('.nv-utility', root).forEach(setupUtility);
+    all('[data-nv-scroll]', root).forEach(setupHeader);
     setupToggles(root);
     all('[data-nv-sidebar]', root).forEach(setupSidebar);
     all('[data-nv-mobile]', root).forEach(setupMobile);

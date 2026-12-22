@@ -7,13 +7,20 @@ import { Stage, VIEWPORT_WIDTHS } from './Stage';
 
 const ICONS = { desktop: Monitor, tablet: Tablet, mobile: Smartphone };
 
+const HEADER_HINTS = {
+  static: '', sticky: 'the header stay at the top', floating: 'the floating header stay in place',
+  hide: 'the header hide going down and return going up', shrink: 'the header get shorter',
+  transparent: 'the transparent header turn solid',
+};
+
 export function Preview({ full, onToggleFull }: { full?: boolean; onToggleFull?: () => void }) {
   const project = useStore((s) => s.project)!;
   const viewport = useStore((s) => s.viewport);
   const setViewport = useStore((s) => s.setViewport);
   const previewWidth = useStore((s) => s.previewWidth);
   const setPreviewWidth = useStore((s) => s.setPreviewWidth);
-  const headerMoves = ['sticky', 'floating'].includes(resolveTokens(project.design).headerPosition) && viewport === 'desktop' && project.pattern !== 'sidebar' && project.pattern !== 'mobile';
+  const position = resolveTokens(project.design).headerPosition;
+  const headerMoves = position !== 'static' && viewport === 'desktop' && project.pattern !== 'sidebar' && project.pattern !== 'mobile';
   const fallback = viewport !== 'desktop' && project.pattern !== 'mobile';
 
   return (
@@ -47,7 +54,7 @@ export function Preview({ full, onToggleFull }: { full?: boolean; onToggleFull?:
           </button>
         )}
       </div>
-      {headerMoves && <p className="muted small-text">The page behind the menu scrolls: scroll the preview to see the {resolveTokens(project.design).headerPosition} header.</p>}
+      {headerMoves && <p className="muted small-text">The page behind the menu scrolls. Scroll the preview to see {HEADER_HINTS[position]}.</p>}
       {project.tree.length === 0 && <p className="empty">Add an item to see it appear here.</p>}
       <Stage project={project} viewport={viewport} width={previewWidth ?? undefined} label="Navigation preview" />
     </div>

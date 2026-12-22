@@ -1,5 +1,6 @@
 import { ChevronDown } from 'lucide-react';
-import type { CSSProperties, ReactNode } from 'react';
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { watchHeader } from '../export/react-template/utils';
 import type { NavItem } from '../model/types';
 import { hasUtility, UtilityBar } from './Utility';
 import { containsId, ItemContent, NavLink, useMenuBar, useNav, type RendererProps } from './shared';
@@ -9,7 +10,9 @@ export function TopBar({
   tree, layout, className, renderPanel, panelStyle,
 }: RendererProps & { className: string; panelStyle?: CSSProperties; renderPanel: (item: NavItem, close: () => void) => ReactNode }) {
   const menu = useMenuBar();
-  const { activeId, auditOpen } = useNav();
+  const { activeId, auditOpen, headerBehaviour } = useNav();
+  const head = useRef<HTMLDivElement>(null);
+  useEffect(() => (headerBehaviour && head.current ? watchHeader(head.current, headerBehaviour) : undefined), [headerBehaviour]);
   const close = () => menu.setOpenId(null);
 
   const bar = (
@@ -55,5 +58,7 @@ export function TopBar({
       </nav>
     </header>
   );
-  return hasUtility(layout) ? <div className="nv-head"><UtilityBar layout={layout} />{bar}</div> : bar;
+  return hasUtility(layout) || headerBehaviour
+    ? <div ref={head} className="nv-head" data-nv-scroll={headerBehaviour}><UtilityBar layout={layout} />{bar}</div>
+    : bar;
 }

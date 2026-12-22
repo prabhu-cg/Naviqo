@@ -51,6 +51,8 @@ export interface UtilityEntry extends UtilitySubLink {
 }
 
 export interface NavigationConfig {
+  /** Set when the header reacts to scrolling. */
+  headerBehaviour?: 'hide' | 'shrink' | 'transparent';
   utility?: { left: UtilityEntry[]; right: UtilityEntry[] };
   brand: string;
   /** The pattern used on wide screens. */

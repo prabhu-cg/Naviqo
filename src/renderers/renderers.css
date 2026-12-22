@@ -36,6 +36,16 @@
 .nv-head { position: var(--nv-bar-position, static); top: var(--nv-bar-top, 0); z-index: 25; margin: var(--nv-bar-margin, 0); border-radius: var(--nv-bar-radius, 0); box-shadow: var(--nv-bar-shadow, none); }
 .nv-head > .nv-bar { position: relative; top: 0; margin: 0; border-radius: 0 0 var(--nv-bar-radius, 0) var(--nv-bar-radius, 0); box-shadow: none; }
 .nv-head > .nv-utility { border-radius: var(--nv-bar-radius, 0) var(--nv-bar-radius, 0) 0 0; }
+/* Headers that react to scrolling. An open menu or keyboard focus always keeps the header in view. */
+.nv-head[data-nv-scroll='hide'] { transition: translate 220ms var(--nv-ease, ease-out); }
+.nv-head[data-nv-scroll='hide'].is-hidden:not(:has([aria-expanded='true'], :focus-visible)) { translate: 0 -100%; box-shadow: none; }
+.nv-head[data-nv-scroll='shrink'] > .nv-bar { transition: min-height 180ms ease-out, padding 180ms ease-out; }
+.nv-head[data-nv-scroll='shrink'].is-scrolled > .nv-bar { min-height: calc(var(--nv-header-h, 64px) - 20px); padding-block: 0; box-shadow: var(--nv-shadow); }
+/* Transparent takes no room, so the top of the page shows through. The dark tint keeps white text readable on any picture. */
+.nv-head[data-nv-scroll='transparent'] { height: 0; flex: none; }
+.nv-head[data-nv-scroll='transparent'] > :is(.nv-bar, .nv-utility) { transition: background-color 220ms ease-out, color 220ms ease-out; }
+.nv-head[data-nv-scroll='transparent']:not(.is-scrolled):not(:has([aria-expanded='true'])) > :is(.nv-bar, .nv-utility) { background: rgb(0 0 0 / .55); border-color: transparent; color: #fff; }
+.nv-head[data-nv-scroll='transparent']:not(.is-scrolled):not(:has([aria-expanded='true'])) > :is(.nv-bar, .nv-utility) :is(.nv-link, .nv-link:hover, .nv-chevron, .nv-icon) { color: #fff; }
 .nv-primary { flex: 1; min-width: 0; }
 .nv-row { display: flex; flex-wrap: wrap; gap: var(--nv-gap, 4px); }
 .align-start .nv-row { justify-content: flex-start; }

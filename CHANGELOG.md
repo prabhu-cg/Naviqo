@@ -3,6 +3,7 @@
 ## Unreleased
 
 **Added**
+- **Header position:** three more choices: hide on scroll down, shrink on scroll, and transparent over a hero picture. They apply on desktop, in the preview and both code exports.
 - **Property help:** info buttons with tooltips on the settings that need explaining, in the Item, Design and Mega tabs.
 - **Utility bar:** an optional strip above the menu with a left and a right side, for links, a language menu and sign in. Off by default (Design tab, Utility bar). On tablets and phones, and in the sidebar pattern, its entries sit inside the menu. Included in the HTML and React exports.
 

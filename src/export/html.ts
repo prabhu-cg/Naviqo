@@ -140,7 +140,8 @@ export function navigationFragment(model: ExportModel, icons: Record<string, Svg
     }).join('\n')}</ul>
 </nav>
 </header>`;
-    return config.utility ? `<div class="nv-head">\n${utilityBar()}${bar}\n</div>` : bar;
+    const scroll = config.headerBehaviour ? ` data-nv-scroll="${config.headerBehaviour}"` : '';
+    return config.utility || scroll ? `<div class="nv-head"${scroll}>\n${utilityBar()}${bar}\n</div>` : bar;
   }
 
   // Sidebar and phone accordion share a nested, collapsible list ----------------------------------------
@@ -235,7 +236,8 @@ const DEMO_STYLE = `body { margin: 0; font-family: system-ui, sans-serif; }
 
 export function generateHtml(model: ExportModel, icons: Record<string, SvgNode[]>): ExportFile[] {
   const fragment = navigationFragment(model, icons);
-  const sidebar = model.options.desktop && model.config.pattern === 'sidebar';
+  const { config } = model;
+  const sidebar = model.options.desktop && config.pattern === 'sidebar';
   const title = `${model.name} navigation`;
   const demoBody = `<h1 id="main-heading">${esc(model.name)}</h1>
 <p>This page shows the exported navigation. Copy the block between the BEGIN and END comments into your own pages, and keep <code>navigation.css</code> and <code>navigation.js</code> alongside.</p>`;
@@ -247,14 +249,14 @@ export function generateHtml(model: ExportModel, icons: Record<string, SvgNode[]
 <title>${esc(title)}</title>
 <link rel="stylesheet" href="navigation.css">
 <style>
-${DEMO_STYLE}
+${DEMO_STYLE}${config.headerBehaviour ? '\n.demo-main { min-height: 200vh; }' : ''}${config.headerBehaviour === 'transparent' ? '\n.demo-hero { height: 420px; background: linear-gradient(135deg, #7891b9, #dbc4a6); }' : ''}
 </style>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 <!-- BEGIN NAVIGATION -->
 ${sidebar ? '<div class="demo-layout">\n' : ''}${fragment}
-<!-- END NAVIGATION -->
+<!-- END NAVIGATION -->${config.headerBehaviour === 'transparent' ? '\n<div class="demo-hero" aria-hidden="true"></div>' : ''}
 <main id="main" class="demo-main" tabindex="-1">
 ${demoBody}
 </main>
@@ -292,7 +294,7 @@ ${model.assets.length ? '| `assets/images/` | Images uploaded in Naviqo. |\n' : 
 
 ## Notes
 
-- Fonts are not bundled. Load the font family used in \`navigation.css\` or change it.
+${config.headerBehaviour === 'transparent' ? '- The transparent header sits over the top of your page, so start the page with a picture or banner. \`index.html\` shows one.\n' : ''}- Fonts are not bundled. Load the font family used in \`navigation.css\` or change it.
 - Links to other sites open in a new tab only where you chose that; they carry \`rel="noopener noreferrer"\`.
 - The compact menu is used at ${model.config.breakpoints.tablet}px and below. Items can differ between tablet and phone (${model.config.breakpoints.mobile}px and below).
 - The JavaScript never builds markup from text, so link labels cannot inject script.

@@ -78,6 +78,7 @@ button:disabled { opacity: 0.5; cursor: default; }
 /* Bar patterns scroll, so sticky and floating headers can be seen doing their job. */
 .stage.shows-horizontal, .stage.shows-mega { overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; }
 .stage.shows-horizontal .fake-page, .stage.shows-mega .fake-page { flex: none; min-height: 1300px; }
+.fake-hero { flex: none; height: 320px; background: linear-gradient(135deg, rgb(120 145 185), rgb(219 196 166)); }
 .fake-page { flex: 1; min-width: 0; padding: 36px 32px; background: white; }
 .fake-page i { display: block; height: 12px; margin-bottom: 12px; border-radius: 6px; background: rgb(0 0 0 / 0.07); }
 .fake-page i.h { width: 45%; height: 30px; margin-bottom: 22px; }

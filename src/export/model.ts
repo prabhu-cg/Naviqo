@@ -7,6 +7,7 @@ import { flatten } from '../model/tree';
 import { isDataImage, isSafeImageUrl, safeHref } from '../model/url';
 import type { LayoutSettings, NavItem, Pattern, Project, UtilityLink } from '../model/types';
 import type { NavigationConfig } from './react-template/types';
+import { headerBehaviour } from './react-template/utils';
 import type { ExportFile, ExportOptions } from './types';
 
 export type { NavigationItem as XItem } from './react-template/types';
@@ -141,6 +142,7 @@ export function buildModel(source: Project, options: ExportOptions, imageBase: s
     : undefined;
 
   const pattern: NavigationConfig['pattern'] = project.pattern === 'mobile' ? 'horizontal' : project.pattern;
+  const behaviour = headerBehaviour(resolveTokens(project.design).headerPosition);
   const config: NavigationConfig = {
     brand: layout.brand,
     pattern,
@@ -166,6 +168,7 @@ export function buildModel(source: Project, options: ExportOptions, imageBase: s
     },
     cta: layout.cta,
     ...(utility && (utility.left.length || utility.right.length) ? { utility } : {}),
+    ...(behaviour && pattern !== 'sidebar' ? { headerBehaviour: behaviour } : {}),
   };
 
   return {
