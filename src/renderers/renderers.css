@@ -27,7 +27,7 @@
 /* In the bar, a stacked icon is centred over its label and the menu arrow sits level with the label, not between the two. */
 .nv-scope[data-icons='top'] .nv-bar .nv-top { display: flex; align-items: stretch; }
 .nv-scope[data-icons='top'] .nv-bar .nv-top > :is(.nv-link, .nv-chevron) { align-items: flex-end; }
-.nv-scope[data-icons='top'] .nv-bar .nv-top .nv-content { align-items: center; text-align: center; }
+.nv-scope[data-icons='top'] .nv-bar .nv-top > :is(.nv-link, .nv-chevron) > .nv-content { align-items: center; text-align: center; }
 .nv-scope[data-icons='top'] .nv-bar .nv-top > :is(.nv-link, .nv-chevron) > svg { margin-bottom: calc((var(--nv-leading, 1.4) * 1em - 16px) / 2); }
 .nv-scope[data-icons='top'] .nv-bar .nv-top > .nv-chevron { padding-block: calc(var(--nv-space) * .6); }
 .nv-scope[data-icons='right'] .nv-content { flex-direction: row-reverse; justify-content: flex-end; }
